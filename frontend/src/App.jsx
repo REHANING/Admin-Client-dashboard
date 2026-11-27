@@ -1,0 +1,69 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import MainLayout from './components/layout/MainLayout';
+import ProtectedRoute, { GuestOnlyRoute } from './components/routing/ProtectedRoute';
+import { FullPageSpinner } from './components/ui/Spinner';
+import HomePage from './pages/HomePage';
+
+// Route-level code splitting: the homepage loads first, everything else on demand.
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+// Admin CMS (Phase 4)
+const AdminLayout = lazy(() => import('./components/admin/layout/AdminLayout'));
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
+const PlansManagerPage = lazy(() => import('./pages/admin/PlansManagerPage'));
+const DomainsManagerPage = lazy(() => import('./pages/admin/DomainsManagerPage'));
+const CmsPage = lazy(() => import('./pages/admin/CmsPage'));
+const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const StagingMonitorPage = lazy(() => import('./pages/admin/StagingMonitorPage'));
+
+// Client Area (Phase 3)
+const DashboardLayout = lazy(() => import('./components/dashboard/layout/DashboardLayout'));
+const OverviewPage = lazy(() => import('./pages/dashboard/OverviewPage'));
+const StagingPage = lazy(() => import('./pages/dashboard/StagingPage'));
+const DomainsSslPage = lazy(() => import('./pages/dashboard/DomainsSslPage'));
+const BackupsPage = lazy(() => import('./pages/dashboard/BackupsPage'));
+const BillingPage = lazy(() => import('./pages/dashboard/BillingPage'));
+
+export default function App() {
+  return (
+    <Suspense fallback={<FullPageSpinner />}>
+      <Routes>
+        {/* Public marketing site */}
+        <Route element={<MainLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
+          <Route path="register" element={<GuestOnlyRoute><RegisterPage /></GuestOnlyRoute>} />
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        {/* Admin CMS: admins only (others are redirected to their own dashboard) */}
+        <Route element={<ProtectedRoute role="admin" />}>
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="plans" element={<PlansManagerPage />} />
+            <Route path="domains" element={<DomainsManagerPage />} />
+            <Route path="cms" element={<CmsPage />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="staging" element={<StagingMonitorPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+
+        {/* Client Area: own layout (sidebar + top bar) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="dashboard" element={<DashboardLayout />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="staging" element={<StagingPage />} />
+            <Route path="domains" element={<DomainsSslPage />} />
+            <Route path="backups" element={<BackupsPage />} />
+            <Route path="billing" element={<BillingPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+}

@@ -1,0 +1,89 @@
+/**
+ * Thin, typed-by-convention wrappers around the backend. Each function returns
+ * the `data` field of the API envelope so components never touch raw responses.
+ */
+import axiosClient from './axiosClient';
+
+const unwrap = (promise) => promise.then((res) => res.data.data);
+/** For paginated endpoints: returns { data, meta }. */
+const unwrapPage = (promise) => promise.then((res) => ({ data: res.data.data, meta: res.data.meta }));
+
+export const publicApi = {
+  getPlans: (category) => unwrap(axiosClient.get('/public/plans', { params: category ? { category } : {} })),
+  getDomainExtensions: () => unwrap(axiosClient.get('/public/domains')),
+  getSiteConfig: () => unwrap(axiosClient.get('/public/site-config')),
+  checkDomain: (domain) => unwrap(axiosClient.get('/public/domains/check', { params: { domain } })),
+};
+
+export const authApi = {
+  login: (email, password) => unwrap(axiosClient.post('/auth/login', { email, password })),
+  register: (payload) => unwrap(axiosClient.post('/auth/register', payload)),
+  getMe: () => unwrap(axiosClient.get('/auth/me')),
+};
+
+export const clientApi = {
+  getDashboard: () => unwrap(axiosClient.get('/client/dashboard')),
+  getSubscriptions: (params) => unwrap(axiosClient.get('/client/subscriptions', { params })),
+  getSubscription: (id) => unwrap(axiosClient.get(`/client/subscriptions/${id}`)),
+  purchase: (payload) => unwrap(axiosClient.post('/client/subscriptions', payload)),
+  toggleSsl: (id, enabled) => unwrap(axiosClient.patch(`/client/subscriptions/${id}/ssl`, { enabled })),
+  toggleAutoRenew: (id, enabled) => unwrap(axiosClient.patch(`/client/subscriptions/${id}/auto-renew`, { enabled })),
+  listBackups: (id) => unwrapPage(axiosClient.get(`/client/subscriptions/${id}/backups`)),
+  createBackup: (id, label) => unwrap(axiosClient.post(`/client/subscriptions/${id}/backups`, label ? { label } : {})),
+  restoreBackup: (id, backupId) => axiosClient.post(`/client/subscriptions/${id}/backups/${backupId}/restore`).then((r) => r.data),
+  deleteBackup: (id, backupId) => unwrap(axiosClient.delete(`/client/subscriptions/${id}/backups/${backupId}`)),
+};
+
+/** Admin-only endpoints (/api/admin). */
+const crud = (base) => ({
+  list: (params) => unwrap(axiosClient.get(base, { params })),
+  create: (payload) => unwrap(axiosClient.post(base, payload)),
+  update: (id, payload) => unwrap(axiosClient.patch(`${base}/${id}`, payload)),
+  toggle: (id, isActive) => unwrap(axiosClient.patch(`${base}/${id}/toggle`, typeof isActive === 'boolean' ? { isActive } : {})),
+  remove: (id) => unwrap(axiosClient.delete(`${base}/${id}`)),
+});
+
+export const adminApi = {
+  stats: () => unwrap(axiosClient.get('/admin/stats')),
+  plans: crud('/admin/plans'),
+  domains: crud('/admin/domains'),
+  siteConfig: {
+    list: () => unwrap(axiosClient.get('/admin/site-config')),
+    bulkUpdate: (items) => unwrap(axiosClient.put('/admin/site-config', { items })),
+    reset: (keys) => unwrap(axiosClient.post('/admin/site-config/reset', keys ? { keys } : {})),
+  },
+  users: {
+    list: (params) => unwrapPage(axiosClient.get('/admin/users', { params })),
+    get: (id) => unwrap(axiosClient.get(`/admin/users/${id}`)),
+    setStatus: (id, isActive) => unwrap(axiosClient.patch(`/admin/users/${id}/status`, { isActive })),
+    setRole: (id, role) => unwrap(axiosClient.patch(`/admin/users/${id}/role`, { role })),
+  },
+  subscriptions: {
+    list: (params) => unwrapPage(axiosClient.get('/admin/subscriptions', { params })),
+    setStatus: (id, status, reason) => unwrap(axiosClient.patch(`/admin/subscriptions/${id}/status`, { status, ...(reason ? { reason } : {}) })),
+  },
+  staging: {
+    list: (params) => unwrapPage(axiosClient.get('/admin/staging', { params })),
+    get: (id) => unwrap(axiosClient.get(`/admin/staging/${id}`)),
+    reset: (id) => unwrap(axiosClient.post(`/admin/staging/${id}/reset`)),
+  },
+  deployments: (params) => unwrapPage(axiosClient.get('/admin/deployments', { params })),
+  deployment: (logId) => unwrap(axiosClient.get(`/admin/deployments/${logId}`)),
+};
+
+export const stagingApi = {
+  list: () => unwrap(axiosClient.get('/staging')),
+  /** → { staging, latestLog } */
+  get: (id) => unwrap(axiosClient.get(`/staging/${id}`)),
+  /** → { staging, deploymentLogId, credentials } */
+  provision: (payload) => unwrap(axiosClient.post('/staging/provision', payload)),
+  updateSettings: (id, payload) => unwrap(axiosClient.patch(`/staging/${id}/settings`, payload)),
+  clone: (id) => unwrap(axiosClient.post(`/staging/${id}/clone`)),
+  reset: (id) => unwrap(axiosClient.post(`/staging/${id}/reset`)),
+  deploy: (id, { scope = 'full', createBackup = true } = {}) =>
+    unwrap(axiosClient.post(`/staging/${id}/deploy`, { confirm: true, scope, createBackup })),
+  destroy: (id) => unwrap(axiosClient.delete(`/staging/${id}`)),
+  logs: (id, params) => unwrapPage(axiosClient.get(`/staging/${id}/logs`, { params })),
+  deployments: (params) => unwrapPage(axiosClient.get('/staging/deployments', { params })),
+  deployment: (logId) => unwrap(axiosClient.get(`/staging/deployments/${logId}`)),
+};
