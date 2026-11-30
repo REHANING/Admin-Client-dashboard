@@ -43,6 +43,12 @@ const SITE_DEFAULTS = [
   { key: 'metaTitle', section: 'seo', type: 'string', label: 'Default meta title', value: 'PKHosting | Fast & Affordable Web Hosting in Pakistan' },
   { key: 'metaDescription', section: 'seo', type: 'text', label: 'Default meta description', value: 'Affordable shared hosting, Cloud VPS and .pk domains with free SSL, NVMe storage and 24/7 local support.' },
 
+  // Legal & privacy
+  { key: 'privacyContactEmail', section: 'legal', type: 'email', isSystem: true, label: 'Privacy / data-protection contact', value: 'privacy@pkhosting.com' },
+  { key: 'policyVersion', section: 'legal', type: 'string', isSystem: true, label: 'Privacy & cookie policy version (change to re-ask consent)', value: '2026-11' },
+  { key: 'policyLastUpdated', section: 'legal', type: 'string', isSystem: true, label: 'Policy last updated (shown on legal pages)', value: '30 November 2026' },
+  { key: 'companyLegalName', section: 'legal', type: 'string', label: 'Legal entity name', value: 'PK Hosting' },
+
   // System
   { key: 'maintenanceMode', section: 'system', type: 'boolean', isSystem: true, isPublic: true, label: 'Maintenance mode', value: false },
   { key: 'internalNotes', section: 'system', type: 'text', isPublic: false, label: 'Internal admin notes', value: 'Not exposed via /api/public/site-config.' },

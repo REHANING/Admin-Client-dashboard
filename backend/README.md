@@ -147,6 +147,32 @@ All staging logic lives in `utils/stagingEngine.js`. Each pipeline is a list of 
 - **Tuning (.env).** `STAGING_STEP_DELAY_MS` sets the demo speed. `STAGING_FAILURE_RATE` (0 to 1) makes steps fail at random, to test failure handling. `STAGING_RATE_LIMIT_PER_MIN` caps staging actions per IP.
 - **Several servers.** If you run more than one API instance, move the pipelines to a job queue such as BullMQ or Agenda.
 
+## Caching
+
+| Response | `Cache-Control` |
+|---|---|
+| `/assets/*` (hashed JS, CSS, fonts) | `public, max-age=31536000, immutable` |
+| `index.html` and SPA routes | `no-cache` (always revalidated, so new deploys show immediately) |
+| Logos and favicons (not hashed) | `public, max-age=86400, stale-while-revalidate=604800` |
+| `/api/public/plans`, `/domains`, `/site-config` | `public, max-age=60, s-maxage=60, stale-while-revalidate=600, stale-if-error=86400` plus an ETag |
+| Every other `/api` response, including errors | `no-store` |
+
+- **Admin edits stay instant.** After a save, the frontend refetches with `Cache-Control: no-cache`, so a cached copy can't hide the change.
+- **Configuration:** cache times are set in `.env` (`PRICING_CACHE_*`). With `SERVE_FRONTEND=true` (or in production), Express serves `frontend/dist` itself.
+- **Other hosts:** for Apache or LiteSpeed (cPanel), the build includes `.htaccess` files. For nginx, see `deploy/nginx.conf.example`.
+
+## Security headers
+
+These are set in `middleware/securityHeaders.js`, mirrored in `frontend/public/.htaccess` and `deploy/security_headers.conf`:
+
+| Header | Value |
+|---|---|
+| Content-Security-Policy | `script-src 'self'` with **no** `'unsafe-inline'` or `'unsafe-eval'`. Also `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and violations reported to `/api/csp-report`. |
+| Strict-Transport-Security | `max-age=63072000; includeSubDomains`. Add `preload` with `HSTS_PRELOAD=true`. |
+| X-Frame-Options | `DENY` |
+| Referrer-Policy | `strict-origin-when-cross-origin` |
+| Permissions-Policy | Camera, microphone, geolocation, payment, USB and other unused features are disabled. `fullscreen=(self)` is allowed. |
+
 ## Security
 
 - Passwords are hashed with bcrypt (12 rounds).

@@ -13,6 +13,7 @@ const {
   StagingEnvironment,
   DeploymentLog,
   SiteConfig,
+  ConsentLog,
 } = require('../models');
 const { PIPELINES } = require('../utils/stagingEngine');
 const data = require('./data');
@@ -81,7 +82,7 @@ const buildLog = (env, action, startedAt, { failAtStep, failMessage, options = {
 
 const wipe = async () => {
   await Promise.all(
-    [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig].map((M) =>
+    [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog].map((M) =>
       M.deleteMany({})
     )
   );
@@ -180,7 +181,7 @@ const run = async () => {
   try {
     await connectDB();
     await Promise.all(
-      [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig].map((M) =>
+      [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog].map((M) =>
         M.syncIndexes()
       )
     );

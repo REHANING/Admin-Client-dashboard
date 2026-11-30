@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Megaphone, X, Clock, Wrench } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
+import { useConsent } from '../../context/ConsentContext';
 import { asBool, asString } from '../../utils/format';
 
 const useCountdown = (isoDate) => {
@@ -23,6 +24,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export default function TopPromoBar() {
   const { config } = useSite();
+  const { hasConsent } = useConsent();
   const promoText = asBool(config.promoBannerActive, true) ? asString(config.promoBannerText) : '';
   const promoLink = asString(config.promoBannerLink, '/#pricing');
   const countdown = useCountdown(asString(config.promoEndsAt));
@@ -32,8 +34,9 @@ export default function TopPromoBar() {
   const showAnnouncement = asBool(config.announcementActive) && asString(config.announcementText);
   const maintenance = asBool(config.maintenanceMode);
 
+  // Remembering the dismissal is a "preferences" use of storage → only with consent.
   const dismiss = () => {
-    sessionStorage.setItem(dismissKey, '1');
+    if (hasConsent('preferences')) sessionStorage.setItem(dismissKey, '1');
     setDismissed(true);
   };
 

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, GitBranch, Globe, ShieldCheck, Receipt, Headphones, X } from 'lucide-react';
+import { LayoutDashboard, GitBranch, Globe, ShieldCheck, Receipt, Headphones, X, Lock } from 'lucide-react';
 import Logo from '../../ui/Logo';
 import { useSiteConfig } from '../../../context/SiteContext';
 
@@ -9,6 +9,7 @@ export const DASHBOARD_NAV = [
   { to: '/dashboard/domains', label: 'Domains & SSL', icon: Globe },
   { to: '/dashboard/backups', label: 'Backups & Security', icon: ShieldCheck },
   { to: '/dashboard/billing', label: 'Billing & Orders', icon: Receipt },
+  { to: '/dashboard/privacy', label: 'Privacy & Data', icon: Lock },
 ];
 
 export default function Sidebar({ open, onClose }) {

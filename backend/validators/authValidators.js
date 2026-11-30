@@ -26,6 +26,19 @@ const registerRules = [
   body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail({ gmail_remove_dots: false }),
   strongPassword('password'),
   phone(),
+  // GDPR/PECA: explicit, informed acceptance is required; marketing is a separate, optional opt-in.
+  body('acceptTerms')
+    .custom((v) => v === true || v === 'true')
+    .withMessage('You must accept the Terms of Service and Privacy Policy')
+    .toBoolean(),
+  body('marketingOptIn').optional().isBoolean().toBoolean(),
+];
+
+const privacyRules = [body('marketingOptIn').isBoolean().withMessage('marketingOptIn must be true or false').toBoolean()];
+
+const deleteAccountRules = [
+  body('password').isString().notEmpty().withMessage('Enter your password to confirm'),
+  body('confirm').equals('DELETE').withMessage('Type DELETE to confirm'),
 ];
 
 const loginRules = [
@@ -40,4 +53,4 @@ const changePasswordRules = [
   strongPassword('newPassword'),
 ];
 
-module.exports = { registerRules, loginRules, updateMeRules, changePasswordRules };
+module.exports = { registerRules, loginRules, updateMeRules, changePasswordRules, privacyRules, deleteAccountRules };

@@ -89,6 +89,14 @@ export default function AdminOverviewPage() {
             { label: 'In progress', value: stats.deployments.in_progress || 0, color: 'bg-electric-600' },
             { label: 'Failed', value: stats.deployments.failed || 0, color: 'bg-red-500' },
           ]} />
+          <div className="md:col-span-3">
+            <Breakdown title="Cookie consent choices (last 30 days)" rows={[
+              { label: 'Accepted all', value: stats.consent30d?.accept_all || 0, color: 'bg-brand-500' },
+              { label: 'Rejected all', value: stats.consent30d?.reject_all || 0, color: 'bg-slate-400' },
+              { label: 'Customised', value: stats.consent30d?.custom || 0, color: 'bg-electric-600' },
+              { label: 'Withdrawn', value: stats.consent30d?.withdraw || 0, color: 'bg-amber-500' },
+            ]} />
+          </div>
         </div>
       )}
 

@@ -390,6 +390,10 @@ export default function CheckoutModal({ order, onClose }) {
                 <p className="flex items-center justify-center gap-1.5 text-xs text-slate-500">
                   <ShieldCheck className="h-3.5 w-3.5 text-brand-500" /> Simulated payment: no real money is charged.
                 </p>
+                <p className="text-center text-xs text-slate-500">
+                  By paying you agree to our <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">Terms</a> and{' '}
+                  <a href="/privacy-policy" target="_blank" rel="noreferrer" className="font-semibold text-brand-600 hover:underline">Privacy Policy</a>. Card details are handled by the payment provider and never stored by us.
+                </p>
               </form>
             )}
 

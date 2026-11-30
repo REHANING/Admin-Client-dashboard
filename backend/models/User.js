@@ -35,6 +35,14 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     lastLoginAt: Date,
     passwordChangedAt: { type: Date, select: false },
+    /** Privacy & consent state (GDPR Art. 7, PECA-aware handling). */
+    privacy: {
+      termsAcceptedAt: Date,
+      policyVersion: { type: String, maxlength: 20 },
+      marketingOptIn: { type: Boolean, default: false },
+      marketingUpdatedAt: Date,
+    },
+    deletedAt: Date,
     /** Embedded in every JWT; bumping it instantly revokes all existing tokens. */
     tokenVersion: { type: Number, default: 0, select: false },
   },

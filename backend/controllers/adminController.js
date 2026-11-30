@@ -7,6 +7,7 @@ const {
   StagingEnvironment,
   DeploymentLog,
   SiteConfig,
+  ConsentLog,
 } = require('../models');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -60,7 +61,8 @@ const getStats = asyncHandler(async (_req, res) => {
     DomainExtension.countDocuments({ isActive: true }),
   ]);
 
-  const [activeCustomerIds, recentSubscriptions, runningStaging, totalStaging, totalDeployments] = await Promise.all([
+  const since30d = new Date(Date.now() - 30 * 86400000);
+  const [activeCustomerIds, recentSubscriptions, runningStaging, totalStaging, totalDeployments, consentByAction] = await Promise.all([
     Subscription.distinct('userId', { status: 'active' }),
     Subscription.find()
       .select('-backups')
@@ -71,6 +73,7 @@ const getStats = asyncHandler(async (_req, res) => {
     StagingEnvironment.countDocuments({ currentAction: { $ne: null } }),
     StagingEnvironment.countDocuments(),
     DeploymentLog.estimatedDocumentCount(),
+    ConsentLog.aggregate([{ $match: { createdAt: { $gte: since30d } } }, { $group: { _id: '$action', count: { $sum: 1 } } }]),
   ]);
 
   const subscriptions = { hosting: {}, domain: {} };
@@ -90,6 +93,7 @@ const getStats = asyncHandler(async (_req, res) => {
       catalog: { activePlans, activeExtensions },
       recentDeployments,
       recentSubscriptions,
+      consent30d: toMap(consentByAction),
     },
   });
 });

@@ -9,6 +9,10 @@ import HomePage from './pages/HomePage';
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const PrivacyPolicyPage = lazy(() => import('./pages/legal/PrivacyPolicyPage'));
+const CookiePolicyPage = lazy(() => import('./pages/legal/CookiePolicyPage'));
+const TermsPage = lazy(() => import('./pages/legal/TermsPage'));
+const PrivacyDataPage = lazy(() => import('./pages/dashboard/PrivacyDataPage'));
 // Admin CMS (Phase 4)
 const AdminLayout = lazy(() => import('./components/admin/layout/AdminLayout'));
 const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
@@ -35,6 +39,9 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="login" element={<GuestOnlyRoute><LoginPage /></GuestOnlyRoute>} />
           <Route path="register" element={<GuestOnlyRoute><RegisterPage /></GuestOnlyRoute>} />
+          <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="cookie-policy" element={<CookiePolicyPage />} />
+          <Route path="terms" element={<TermsPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -60,6 +67,7 @@ export default function App() {
             <Route path="domains" element={<DomainsSslPage />} />
             <Route path="backups" element={<BackupsPage />} />
             <Route path="billing" element={<BillingPage />} />
+            <Route path="privacy" element={<PrivacyDataPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

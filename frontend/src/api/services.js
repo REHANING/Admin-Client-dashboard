@@ -8,10 +8,17 @@ const unwrap = (promise) => promise.then((res) => res.data.data);
 /** For paginated endpoints: returns { data, meta }. */
 const unwrapPage = (promise) => promise.then((res) => ({ data: res.data.data, meta: res.data.meta }));
 
+/**
+ * Catalog requests normally use the browser's HTTP cache (the API sends
+ * `max-age=60, stale-while-revalidate=600`). Pass { force: true } to bypass a
+ * fresh cached copy and revalidate with the server (used after admin edits).
+ */
+const catalogOpts = ({ force } = {}) => (force ? { headers: { 'Cache-Control': 'no-cache' } } : {});
+
 export const publicApi = {
-  getPlans: (category) => unwrap(axiosClient.get('/public/plans', { params: category ? { category } : {} })),
-  getDomainExtensions: () => unwrap(axiosClient.get('/public/domains')),
-  getSiteConfig: () => unwrap(axiosClient.get('/public/site-config')),
+  getPlans: (category, opts) => unwrap(axiosClient.get('/public/plans', { params: category ? { category } : {}, ...catalogOpts(opts) })),
+  getDomainExtensions: (opts) => unwrap(axiosClient.get('/public/domains', catalogOpts(opts))),
+  getSiteConfig: (opts) => unwrap(axiosClient.get('/public/site-config', catalogOpts(opts))),
   checkDomain: (domain) => unwrap(axiosClient.get('/public/domains/check', { params: { domain } })),
 };
 
@@ -19,6 +26,14 @@ export const authApi = {
   login: (email, password) => unwrap(axiosClient.post('/auth/login', { email, password })),
   register: (payload) => unwrap(axiosClient.post('/auth/register', payload)),
   getMe: () => unwrap(axiosClient.get('/auth/me')),
+  /** → { blob, filename } of the full personal-data export (GDPR Art. 15/20) */
+  exportMyData: async () => {
+    const res = await axiosClient.get('/auth/me/export', { responseType: 'blob' });
+    const match = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '');
+    return { blob: res.data, filename: match?.[1] || 'pkhosting-my-data.json' };
+  },
+  updatePrivacy: (marketingOptIn) => unwrap(axiosClient.patch('/auth/me/privacy', { marketingOptIn })),
+  deleteAccount: (password) => axiosClient.delete('/auth/me', { data: { password, confirm: 'DELETE' } }).then((r) => r.data),
 };
 
 export const clientApi = {

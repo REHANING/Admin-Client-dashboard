@@ -35,6 +35,29 @@ module.exports = Object.freeze({
   // General API limit per IP per 15 min. The dashboards poll live progress
   // (~1-3 req/s while a pipeline runs), so this must comfortably exceed that.
   apiRateLimitPer15Min: toInt(process.env.API_RATE_LIMIT_PER_15MIN, 3000),
+  cache: Object.freeze({
+    // Public pricing/catalog responses: fresh for maxAge, then served stale while
+    // revalidating in the background for up to staleWhileRevalidate seconds.
+    pricing: Object.freeze({
+      maxAge: toInt(process.env.PRICING_CACHE_MAX_AGE, 60),
+      staleWhileRevalidate: toInt(process.env.PRICING_CACHE_SWR, 600),
+      staleIfError: toInt(process.env.PRICING_CACHE_STALE_IF_ERROR, 86400),
+    }),
+  }),
+  security: Object.freeze({
+    // Add `includeSubDomains; preload` eligibility. Only enable once you're ready to submit to hstspreload.org.
+    hstsPreload: process.env.HSTS_PRELOAD === 'true',
+    // Upgrade http:// sub-requests to https:// (production only; would break plain-http local testing).
+    upgradeInsecureRequests: process.env.CSP_UPGRADE_INSECURE ? process.env.CSP_UPGRADE_INSECURE === 'true' : process.env.NODE_ENV === 'production',
+    // Allow Google Analytics hosts in the CSP (only if VITE_GA_ID is configured on the frontend).
+    allowGoogleAnalytics: process.env.CSP_ALLOW_GOOGLE_ANALYTICS === 'true',
+    // Extra API origins for connect-src when the frontend calls an API on another domain.
+    extraConnectSrc: (process.env.CSP_CONNECT_SRC || '').split(',').map((s) => s.trim()).filter(Boolean),
+  }),
+  // Serve the built React app (frontend/dist) from Express with cache headers.
+  // Defaults to on in production when the build exists.
+  serveFrontend: process.env.SERVE_FRONTEND ? process.env.SERVE_FRONTEND === 'true' : process.env.NODE_ENV === 'production',
+  frontendDist: process.env.FRONTEND_DIST || path.resolve(__dirname, '..', '..', 'frontend', 'dist'),
   staging: Object.freeze({
     baseDomain: process.env.STAGING_BASE_DOMAIN || 'pkhosting.com',
     stepDelayMs: toInt(process.env.STAGING_STEP_DELAY_MS, 1200),

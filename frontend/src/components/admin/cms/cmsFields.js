@@ -52,6 +52,17 @@ export const CMS_SECTIONS = [
     ],
   },
   {
+    id: 'legal',
+    title: 'Legal & Privacy',
+    description: 'Shown on the Privacy, Cookie and Terms pages. Changing the policy version shows the cookie banner to every visitor again.',
+    fields: [
+      { key: 'privacyContactEmail', label: 'Privacy contact email', type: 'email', required: true },
+      { key: 'companyLegalName', label: 'Legal entity name', type: 'string', required: true, max: 120 },
+      { key: 'policyVersion', label: 'Policy version', type: 'string', required: true, max: 20, hint: 'e.g. 2026-11. Change it to re-ask consent.' },
+      { key: 'policyLastUpdated', label: 'Last updated (display)', type: 'string', required: true, max: 40 },
+    ],
+  },
+  {
     id: 'general',
     title: 'Brand & Footer',
     description: 'Site name, guarantees and footer text.',

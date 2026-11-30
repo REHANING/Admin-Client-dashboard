@@ -4,7 +4,9 @@ export const TOKEN_KEY = 'pk_token';
 export const AUTH_LOGOUT_EVENT = 'auth:logout';
 
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  // Same-origin "/api" in production builds (frontend served by Express/nginx);
+  // override with VITE_API_URL when the API lives on another domain.
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api'),
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
 });

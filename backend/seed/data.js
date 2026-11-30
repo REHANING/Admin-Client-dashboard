@@ -13,6 +13,7 @@ const users = [
     password: 'Admin@123',
     phone: '+92 300 1111111',
     role: 'admin',
+    privacy: { termsAcceptedAt: new Date(), policyVersion: '2026-11', marketingOptIn: false, marketingUpdatedAt: new Date() },
   },
   {
     name: 'Demo Client',
@@ -20,6 +21,7 @@ const users = [
     password: 'User@123',
     phone: '+92 300 2222222',
     role: 'user',
+    privacy: { termsAcceptedAt: new Date(), policyVersion: '2026-11', marketingOptIn: true, marketingUpdatedAt: new Date() },
   },
 ];
 

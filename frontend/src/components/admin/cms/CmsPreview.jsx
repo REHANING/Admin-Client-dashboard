@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Megaphone, Clock, Search, Server, Phone, Mail, MapPin, Monitor, Smartphone, Sparkles } from 'lucide-react';
+import { Megaphone, Clock, Search, Phone, Mail, MapPin, Monitor, Smartphone, Sparkles } from 'lucide-react';
 
 /**
  * Faithful mini-render of the homepage top (promo bar, announcement, navbar,
@@ -9,7 +9,6 @@ export default function CmsPreview({ values }) {
   const [device, setDevice] = useState('desktop');
   const v = values;
   const siteName = v.siteName || 'PKHosting';
-  const brand = /^([A-Z]{2,3})(.+)$/.exec(siteName);
   const promoOn = v.promoBannerActive !== false && v.promoBannerText?.trim();
   const announceOn = v.announcementActive === true && v.announcementText?.trim();
   const mobile = device === 'mobile';
@@ -53,10 +52,7 @@ export default function CmsPreview({ values }) {
         {announceOn && <div className="bg-electric-50 px-3 py-1 text-center text-[11px] font-medium text-electric-700">{v.announcementText}</div>}
 
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
-          <span className="flex items-center gap-1.5">
-            <span className="grid h-6 w-6 place-items-center rounded-md bg-gradient-to-br from-brand-500 to-electric-600"><Server className="h-3.5 w-3.5 text-white" /></span>
-            <span className="font-display text-sm font-extrabold text-navy-900">{brand ? <><span className="text-brand-500">{brand[1]}</span>{brand[2]}</> : siteName}</span>
-          </span>
+          <img src="/brand/logo-horizontal-dark.png" alt={siteName} className="h-5 w-auto" />
           {!mobile && <span className="hidden gap-3 whitespace-nowrap text-[10px] text-slate-500 sm:flex"><span>Hosting</span><span>VPS</span><span>Domains</span></span>}
           <span className="whitespace-nowrap rounded-md bg-brand-500 px-2 py-1 text-[10px] font-semibold text-white">Get Started</span>
         </div>

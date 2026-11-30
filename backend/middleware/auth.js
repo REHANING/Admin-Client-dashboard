@@ -25,6 +25,23 @@ const protect = asyncHandler(async (req, _res, next) => {
   next();
 });
 
+/**
+ * Like `protect`, but never rejects: attaches `req.user` when a valid token is
+ * present, otherwise continues anonymously (used for consent logging).
+ */
+const optionalAuth = async (req, _res, next) => {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) return next();
+  try {
+    const decoded = jwt.verify(header.slice(7).trim(), jwtSecret);
+    const user = await User.findById(decoded.id).select('+tokenVersion');
+    if (user && user.isActive && (decoded.tv || 0) === (user.tokenVersion || 0)) req.user = user;
+  } catch {
+    /* invalid token → treat as anonymous */
+  }
+  return next();
+};
+
 /** Restricts a route to the given roles. Must run after `protect`. */
 const authorize =
   (...roles) =>
@@ -37,4 +54,4 @@ const authorize =
 
 const adminOnly = authorize('admin');
 
-module.exports = { protect, authorize, adminOnly };
+module.exports = { protect, optionalAuth, authorize, adminOnly };

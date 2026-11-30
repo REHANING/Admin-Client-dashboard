@@ -12,6 +12,11 @@
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500 ring-offset-2;
   }
+  /* We render our own show/hide-password button: hide Edge's built-in one. */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
+  }
 }
 
 /* Print only the invoice when printing from the Billing page. */
@@ -31,6 +36,13 @@
 }
 
 @layer components {
+  .legal-prose ul {
+    @apply list-disc space-y-2 pl-5;
+  }
+  .legal-prose a {
+    @apply font-semibold text-brand-600 hover:underline;
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }

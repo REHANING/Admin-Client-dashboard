@@ -1,0 +1,49 @@
+# PKHosting: example nginx server block (frontend build + API proxy) with caching.
+server {
+    listen 443 ssl http2;
+    server_name pkhosting.com;
+    root /var/www/pkhosting/frontend/dist;
+
+    # Security headers (same policy as the Node server). Note: nginx drops server-level
+    # add_header in any location that sets its own add_header, so these are repeated
+    # via an include in each location below.
+    set $csp "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests";
+    set $pp "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=(), fullscreen=(self)";
+    # security_headers.conf contains:
+    #   add_header Content-Security-Policy $csp always;
+    #   add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    #   add_header X-Frame-Options "DENY" always;
+    #   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    #   add_header Permissions-Policy $pp always;
+    #   add_header X-Content-Type-Options "nosniff" always;
+
+    # Hashed build files: 1 year, immutable.
+    location /assets/ {
+        include security_headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # Non-hashed public files (logos, favicons): 1 day + stale-while-revalidate.
+    location ~* \.(png|jpe?g|gif|svg|webp|avif|ico)$ {
+        include security_headers.conf;
+        add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800" always;
+        try_files $uri =404;
+    }
+
+    # API: the Node app sets its own Cache-Control (no-store by default,
+    # stale-while-revalidate for /api/public pricing). nginx passes it through.
+    location /api/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # SPA routes → index.html, always revalidated.
+    location / {
+        include security_headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

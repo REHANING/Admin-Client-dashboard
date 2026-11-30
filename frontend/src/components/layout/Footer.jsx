@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock, MessageCircle, Facebook, Instagram, Linkedin, Youtube, Twitter, ShieldCheck } from 'lucide-react';
 import Logo from '../ui/Logo';
 import { useSite } from '../../context/SiteContext';
+import { useConsent } from '../../context/ConsentContext';
 import { FOOTER_COLUMNS, PAYMENT_METHODS } from '../../data/content';
 import { asObject, asString } from '../../utils/format';
 
@@ -9,6 +10,7 @@ const SOCIAL_ICONS = { facebook: Facebook, instagram: Instagram, linkedin: Linke
 
 export default function Footer() {
   const { config } = useSite();
+  const { openPreferences } = useConsent();
   const phone = asString(config.supportPhone);
   const email = asString(config.supportEmail);
   const whatsapp = asString(config.whatsappNumber);
@@ -97,7 +99,15 @@ export default function Footer() {
             </div>
           )}
 
-          <p className="text-xs">{asString(config.footerText, `© ${new Date().getFullYear()} PKHosting. All rights reserved.`)}</p>
+          <div className="flex flex-col items-center gap-2 md:items-end">
+            <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs" aria-label="Legal">
+              <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+              <Link to="/cookie-policy" className="hover:text-white">Cookie Policy</Link>
+              <Link to="/terms" className="hover:text-white">Terms of Service</Link>
+              <button type="button" onClick={openPreferences} className="hover:text-white">Cookie settings</button>
+            </nav>
+            <p className="text-xs">{asString(config.footerText, `© ${new Date().getFullYear()} PKHosting. All rights reserved.`)}</p>
+          </div>
         </div>
       </div>
     </footer>

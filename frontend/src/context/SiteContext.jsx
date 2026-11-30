@@ -25,11 +25,14 @@ export function SiteProvider({ children }) {
   });
   const hasLive = useRef({ plans: false, domains: false, config: false });
 
-  const load = useCallback(async () => {
+  const lastLoad = useRef(0);
+  const load = useCallback(async ({ force = false } = {}) => {
+    lastLoad.current = Date.now();
+    const opts = { force };
     const [plansRes, domainsRes, configRes] = await Promise.allSettled([
-      publicApi.getPlans(),
-      publicApi.getDomainExtensions(),
-      publicApi.getSiteConfig(),
+      publicApi.getPlans(undefined, opts),
+      publicApi.getDomainExtensions(opts),
+      publicApi.getSiteConfig(opts),
     ]);
 
     const ok = (r) => r.status === 'fulfilled';
@@ -63,18 +66,36 @@ export function SiteProvider({ children }) {
     load();
   }, [load]);
 
-  // Cross-tab refresh when an admin saves something.
+  // Stale-while-revalidate in the UI: keep showing current prices, and quietly
+  // re-check them when the visitor comes back to the tab (at most every 30s) and
+  // every 5 minutes while the tab is visible.
+  useEffect(() => {
+    const revalidate = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastLoad.current > 30000) load();
+    };
+    document.addEventListener('visibilitychange', revalidate);
+    window.addEventListener('focus', revalidate);
+    const id = setInterval(revalidate, 5 * 60 * 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', revalidate);
+      window.removeEventListener('focus', revalidate);
+      clearInterval(id);
+    };
+  }, [load]);
+
+  // Cross-tab refresh when an admin saves something. Forced, so a still-fresh
+  // cached copy can't hide the change.
   const channelRef = useRef(null);
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return undefined;
     const ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (e) => e.data === 'updated' && load();
+    ch.onmessage = (e) => e.data === 'updated' && load({ force: true });
     channelRef.current = ch;
     return () => ch.close();
   }, [load]);
 
   const notifySiteUpdated = useCallback(async () => {
-    await load();
+    await load({ force: true });
     channelRef.current?.postMessage('updated');
   }, [load]);
 

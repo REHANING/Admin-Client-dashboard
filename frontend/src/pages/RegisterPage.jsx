@@ -18,7 +18,7 @@ const PASSWORD_RULES = [
 export default function RegisterPage() {
   const { register } = useAuth();
   const location = useLocation();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '', acceptTerms: false, marketingOptIn: false });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -35,6 +35,7 @@ export default function RegisterPage() {
     if (form.phone && !/^\+?[0-9\s-]{7,20}$/.test(form.phone)) er.phone = 'Please enter a valid phone number';
     if (!PASSWORD_RULES.every((r) => r.test(form.password))) er.password = 'Password does not meet the requirements';
     if (form.confirm !== form.password) er.confirm = 'Passwords do not match';
+    if (!form.acceptTerms) er.acceptTerms = 'Please accept the Terms of Service and Privacy Policy to continue';
     return er;
   };
 
@@ -51,6 +52,8 @@ export default function RegisterPage() {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
+        acceptTerms: form.acceptTerms,
+        marketingOptIn: form.marketingOptIn,
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
       });
     } catch (err) {
@@ -86,11 +89,33 @@ export default function RegisterPage() {
         </div>
         <FormField label="Confirm password" name="confirm" type="password" icon={Lock} value={form.confirm} onChange={onChange} error={errors.confirm} autoComplete="new-password" placeholder="Repeat your password" />
 
+        {/* Consent: required terms acceptance + separate, unticked marketing opt-in (GDPR Art. 7) */}
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <label className="flex items-start gap-3 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              name="acceptTerms"
+              checked={form.acceptTerms}
+              onChange={(e) => { setForm((f) => ({ ...f, acceptTerms: e.target.checked })); setErrors((er) => ({ ...er, acceptTerms: undefined })); }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"
+              aria-invalid={Boolean(errors.acceptTerms)}
+            />
+            <span>
+              I agree to the <Link to="/terms" target="_blank" className="font-semibold text-brand-600 hover:underline">Terms of Service</Link> and have read the{' '}
+              <Link to="/privacy-policy" target="_blank" className="font-semibold text-brand-600 hover:underline">Privacy Policy</Link>. <span className="text-red-500">*</span>
+            </span>
+          </label>
+          {errors.acceptTerms && <p className="pl-7 text-xs font-medium text-red-600">{errors.acceptTerms}</p>}
+          <label className="flex items-start gap-3 text-sm text-slate-700">
+            <input type="checkbox" name="marketingOptIn" checked={form.marketingOptIn} onChange={(e) => setForm((f) => ({ ...f, marketingOptIn: e.target.checked }))} className="mt-0.5 h-4 w-4 shrink-0 accent-brand-500" />
+            <span>Send me offers and hosting tips by email (optional, unsubscribe any time).</span>
+          </label>
+        </div>
+
         <button type="submit" className="btn-primary w-full py-3" disabled={submitting}>
           {submitting ? <Spinner className="h-5 w-5" /> : <UserPlus className="h-5 w-5" />}
           {submitting ? 'Creating account…' : 'Create account'}
         </button>
-        <p className="text-center text-xs text-slate-500">By creating an account you agree to our Terms of Service and Privacy Policy.</p>
       </form>
 
       <p className="mt-8 text-center text-sm text-slate-600">

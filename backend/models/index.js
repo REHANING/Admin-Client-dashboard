@@ -6,4 +6,5 @@ module.exports = {
   StagingEnvironment: require('./StagingEnvironment'),
   DeploymentLog: require('./DeploymentLog'),
   SiteConfig: require('./SiteConfig'),
+  ConsentLog: require('./ConsentLog'),
 };

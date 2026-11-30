@@ -26,6 +26,10 @@ export const FALLBACK_CONFIG = {
   footerText: `© ${new Date().getFullYear()} PKHosting. All rights reserved.`,
   socialLinks: {},
   maintenanceMode: false,
+  privacyContactEmail: 'privacy@pkhosting.com',
+  companyLegalName: 'PK Hosting',
+  policyVersion: '2026-11',
+  policyLastUpdated: '30 November 2026',
 };
 
 export const FALLBACK_DOMAINS = [

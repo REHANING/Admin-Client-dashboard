@@ -50,6 +50,8 @@ const errorHandler = (err, req, res, _next) => {
   if (apiError?.details) body.errors = apiError.details;
   if (!isProduction && !apiError) body.stack = err.stack;
 
+  // Never let a browser or CDN cache an error (it would override a cacheable route's policy).
+  res.set('Cache-Control', 'no-store');
   res.status(statusCode).json(body);
 };
 
