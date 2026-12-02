@@ -1,0 +1,110 @@
+{
+  "environment": "Demo on local Docker, not connected to PKHosting",
+  "ranAt": "2026-12-02T04:58:08.511Z",
+  "api": "http://localhost:5070/api",
+  "liveDemoSite": "http://localhost:8091",
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "starting clean",
+      "ok": true
+    },
+    {
+      "name": "production site is live (HTTP 200) with \"Eid Sale: 20% off\"",
+      "ok": true
+    },
+    {
+      "name": "provision accepted (202)",
+      "ok": true
+    },
+    {
+      "name": "provision finished: status ready (24s)",
+      "ok": true
+    },
+    {
+      "name": "staging got its own URL",
+      "ok": true
+    },
+    {
+      "name": "staging is password protected (HTTP 401 without password)",
+      "ok": true
+    },
+    {
+      "name": "with password: HTTP 200, cloned content + STAGING banner",
+      "ok": true
+    },
+    {
+      "name": "staging links point at staging URL (search-replace worked)",
+      "ok": true
+    },
+    {
+      "name": "customer emails anonymised on staging",
+      "ok": true
+    },
+    {
+      "name": "production emails untouched",
+      "ok": true
+    },
+    {
+      "name": "staging shows the new content (30% off)",
+      "ok": true
+    },
+    {
+      "name": "live site still shows the old content (20% off)",
+      "ok": true
+    },
+    {
+      "name": "deploy accepted (202)",
+      "ok": true
+    },
+    {
+      "name": "deploy finished successfully (22s)",
+      "ok": true
+    },
+    {
+      "name": "LIVE site now shows the staging change (30% off, new title)",
+      "ok": true
+    },
+    {
+      "name": "live has no staging banner and no staging URLs",
+      "ok": true
+    },
+    {
+      "name": "live user accounts preserved (real emails, not anonymised)",
+      "ok": true
+    },
+    {
+      "name": "live is indexable again (blog_public=1)",
+      "ok": true
+    },
+    {
+      "name": "pre-deploy backup written (SQL dump + files tarball)",
+      "ok": true
+    },
+    {
+      "name": "turn protection off -> staging opens without password",
+      "ok": true
+    },
+    {
+      "name": "turn on with new password -> 401 without, 200 with new password",
+      "ok": true
+    },
+    {
+      "name": "re-clone refreshed staging from live (26s)",
+      "ok": true
+    },
+    {
+      "name": "reset rebuilt staging (23s)",
+      "ok": true
+    },
+    {
+      "name": "staging container, files volume and database removed",
+      "ok": true
+    },
+    {
+      "name": "live site still up after staging deletion",
+      "ok": true
+    }
+  ]
+}

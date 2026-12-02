@@ -19,6 +19,7 @@ router
 router.post('/provision', stagingActionLimiter, v.provisionRules, validate, ctrl.provisionStaging);
 
 // Static paths must come before "/:id".
+router.get('/provider', ctrl.getProviderInfo);
 router.get('/deployments', ctrl.getMyDeployments);
 router.get('/deployments/:logId', mongoIdParam('logId'), validate, ctrl.getDeploymentLog);
 

@@ -33,6 +33,10 @@ const stagingEnvironmentSchema = new mongoose.Schema(
     phpVersion: { type: String, enum: PHP_VERSIONS, default: DEFAULT_PHP_VERSION },
     nodeVersion: { type: String, enum: NODE_VERSIONS, default: DEFAULT_NODE_VERSION },
     diskUsageMB: { type: Number, min: 0, default: 0 },
+    // Set by real infrastructure providers (e.g. the Docker provider's local URLs).
+    providerName: { type: String, default: 'simulated' },
+    previewUrl: { type: String, default: null },
+    productionPreviewUrl: { type: String, default: null },
   },
   {
     timestamps: true,

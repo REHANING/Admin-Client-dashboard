@@ -86,12 +86,12 @@ export default function StagingEnvironmentCard({ env, log, highlight, onAction, 
       {/* URLs + status */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-          <a href={`https://${env.productionDomain}`} target="_blank" rel="noreferrer" className="badge gap-1.5 bg-brand-50 px-3 py-1.5 text-sm text-brand-700 hover:bg-brand-100" title="Production (live) site">
+          <a href={env.productionPreviewUrl || `https://${env.productionDomain}`} target="_blank" rel="noreferrer" className="badge gap-1.5 bg-brand-50 px-3 py-1.5 text-sm text-brand-700 hover:bg-brand-100" title="Production (live) site">
             <Globe className="h-3.5 w-3.5" /> {env.productionDomain}
           </a>
           <ArrowRight className="h-4 w-4 rotate-180 text-slate-300" />
           <a
-            href={`https://${env.stagingDomain}`}
+            href={env.previewUrl || `https://${env.stagingDomain}`}
             target="_blank"
             rel="noreferrer"
             className={`badge gap-1.5 bg-electric-50 px-3 py-1.5 font-mono text-[13px] text-electric-700 ${busy ? 'pointer-events-none opacity-60' : 'hover:bg-electric-100'}`}
@@ -100,7 +100,18 @@ export default function StagingEnvironmentCard({ env, log, highlight, onAction, 
             {env.passwordProtected ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />} {env.stagingDomain} <ExternalLink className="h-3 w-3" />
           </a>
         </div>
-        <StatusBadge status={status} />
+        <div className="flex items-center gap-2">
+          {env.providerName === 'docker' && (
+            <span
+              className="badge bg-amber-50 text-amber-700"
+              title="Demo on local Docker, not connected to PKHosting: WordPress, files and database run in Docker containers on this computer"
+              data-testid="demo-docker-badge"
+            >
+              <Server className="h-3 w-3" /> Demo: local Docker
+            </span>
+          )}
+          <StatusBadge status={status} />
+        </div>
       </div>
 
       <div className="space-y-5 p-5">

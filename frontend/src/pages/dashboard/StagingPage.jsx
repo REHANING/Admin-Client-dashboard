@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { stagingApi } from '../../api/services';
 import { useSearchParams } from 'react-router-dom';
 import { GitBranch, AlertCircle, Layers, ShieldCheck, Zap, Undo2 } from 'lucide-react';
 import PageHeader from '../../components/dashboard/ui/PageHeader';
@@ -44,9 +45,27 @@ export default function StagingPage() {
     return () => clearTimeout(t);
   }, [highlightedEnv?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Honest environment label: this build is a demo and is not connected to PKHosting.
+  const [providerInfo, setProviderInfo] = useState(null);
+  useEffect(() => {
+    stagingApi.provider().then(setProviderInfo).catch(() => {});
+  }, []);
+
   return (
     <div className="space-y-8">
       <PageHeader title="Staging & Deployments" subtitle="Clone your live site, test changes safely, and push to production in one click." />
+
+      {providerInfo && !providerInfo.connectedToPKHosting && (
+        <div role="note" data-testid="demo-environment-notice" className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+          <p>
+            <span className="font-semibold">{providerInfo.label}.</span>{' '}
+            {providerInfo.name === 'docker'
+              ? 'The sites below run in Docker containers on this computer (localhost). No PKHosting server, account or API is used.'
+              : 'Steps are simulated. No PKHosting server, account or API is used.'}
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[

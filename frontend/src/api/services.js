@@ -87,6 +87,8 @@ export const adminApi = {
 };
 
 export const stagingApi = {
+  /** → { name, connectedToPKHosting, label } */
+  provider: () => unwrap(axiosClient.get('/staging/provider')),
   list: () => unwrap(axiosClient.get('/staging')),
   /** → { staging, latestLog } */
   get: (id) => unwrap(axiosClient.get(`/staging/${id}`)),

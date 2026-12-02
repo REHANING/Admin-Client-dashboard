@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/response');
 const { getPagination, buildMeta } = require('../utils/paginate');
 const engine = require('../utils/stagingEngine');
+const { getProvider } = require('../staging/providers');
 const { getOwnedSubscription } = require('./clientController');
 
 const ownerFilter = (user) => (user.role === 'admin' ? {} : { userId: user._id });
@@ -92,7 +93,9 @@ const provisionStaging = asyncHandler(async (req, res) => {
   });
   await env.save(); // unique index on subscriptionId guards against double-clicks (-> 409)
 
-  const log = await engine.launch(env, 'provision', { ...actor(req, env) });
+  // The plaintext password is handed to the provider in memory only (to write the
+  // server's password file); the database keeps just the bcrypt hash.
+  const log = await engine.launch(env, 'provision', { ...actor(req, env), stagingPassword: data.stagingPassword || generatedPassword || undefined });
 
   return accepted(res, 'Staging provisioning started', env, log, {
     // Shown once — only the bcrypt hash is stored.
@@ -153,6 +156,12 @@ const updateStagingSettings = asyncHandler(async (req, res) => {
   }
 
   await env.save();
+
+  // Apply password protection on the real infrastructure, if the provider supports it.
+  const provider = getProvider();
+  if (provider.applySettings && (data.passwordProtected !== undefined || data.stagingPassword || generatedPassword)) {
+    await provider.applySettings(env, { passwordProtected: env.passwordProtected, password: data.stagingPassword || generatedPassword });
+  }
 
   return sendSuccess(res, {
     message: 'Staging settings updated',
@@ -276,7 +285,23 @@ const getDeploymentLog = asyncHandler(async (req, res) => {
   return sendSuccess(res, { data: log });
 });
 
+/**
+ * GET /api/staging/provider: which infrastructure this install runs on, so the
+ * UI can label it honestly. No provider for PKHosting's own servers exists yet.
+ */
+const PROVIDER_LABELS = {
+  docker: 'Demo on local Docker, not connected to PKHosting',
+  simulated: 'Simulated demo, not connected to PKHosting',
+};
+const getProviderInfo = asyncHandler(async (_req, res) => {
+  const { name } = getProvider();
+  return sendSuccess(res, {
+    data: { name, connectedToPKHosting: false, label: PROVIDER_LABELS[name] || `Demo (${name}), not connected to PKHosting` },
+  });
+});
+
 module.exports = {
+  getProviderInfo,
   provisionStaging,
   getMyStagingEnvironments,
   getStagingStatus,

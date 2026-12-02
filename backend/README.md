@@ -147,6 +147,37 @@ All staging logic lives in `utils/stagingEngine.js`. Each pipeline is a list of 
 - **Tuning (.env).** `STAGING_STEP_DELAY_MS` sets the demo speed. `STAGING_FAILURE_RATE` (0 to 1) makes steps fail at random, to test failure handling. `STAGING_RATE_LIMIT_PER_MIN` caps staging actions per IP.
 - **Several servers.** If you run more than one API instance, move the pipelines to a job queue such as BullMQ or Agenda.
 
+## Staging demo on local Docker (Docker provider)
+
+> **Demo on local Docker, not connected to PKHosting.** The `docker` provider runs on the developer's own computer. It does not use any PKHosting server, account or API.
+
+The staging engine runs each pipeline step on an infrastructure provider. The provider is chosen with `STAGING_PROVIDER` and lives in `staging/providers/`:
+
+| Provider | What it does |
+|---|---|
+| `simulated` (default) | Timed steps only. Used for UI demos and automated tests. |
+| `docker` | Working staging for WordPress sites, as a demo on local Docker: MariaDB, plus one Apache/PHP/WordPress container per site, all on this computer. |
+
+What the `docker` provider actually does:
+
+| Operation | Steps |
+|---|---|
+| **Provision / clone** | 1. Copies the production document root.<br>2. Exports the database with `mariadb-dump --single-transaction`.<br>3. Imports it into an isolated database with its own user.<br>4. Anonymises customer emails, installs a must-use plugin that blocks outgoing email and shows a "STAGING SITE" banner, and sets `blog_public=0`.<br>5. Rewrites URLs with `wp search-replace`.<br>6. Starts the staging container.<br>7. Adds HTTP Basic Auth (the password is stored as a SHA-512 crypt hash).<br>8. Runs a health check. |
+| **Deploy to live** | 1. Pre-flight checks.<br>2. Backup: SQL dump plus a files tarball, saved in `.staging-data/backups`.<br>3. Turns on WordPress maintenance mode.<br>4. Syncs files, keeping live `wp-config.php` and `.htaccess` and leaving out the staging plugin.<br>5. Merges the database, without overwriting live `wp_users` / `wp_usermeta`.<br>6. Rewrites URLs back to the live address.<br>7. Turns maintenance mode off.<br>8. Runs a health check. |
+| **Reset, delete** | Wipes and rebuilds staging, or removes its container, volumes, database and user. |
+
+Run it:
+
+```bash
+docker info                                    # Docker must be running
+npm run demo:site -- demo-store.pk 8090        # create the demo "live" WordPress site in Docker (admin / DemoAdmin@123)
+STAGING_PROVIDER=docker npm start              # then use this demo's Client Area → Staging & Deployments
+npm run test:staging:docker                    # 25-check lifecycle test (staging/tests/docker-lifecycle.e2e.js)
+npm run demo:site -- --down                    # remove all pkh-* containers, volumes and databases
+```
+
+The `demo-store.pk` subscription from the seed data maps to the production container `pkh-site-demo-store-pk`.
+
 ## Caching
 
 | Response | `Cache-Control` |

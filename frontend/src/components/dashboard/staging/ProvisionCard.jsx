@@ -87,7 +87,7 @@ export default function ProvisionCard({ eligible, envs, logs, onProvision, prese
               </div>
               {tracked && (
                 <a
-                  href={`https://${tracked.stagingDomain}`}
+                  href={tracked.previewUrl || `https://${tracked.stagingDomain}`}
                   target="_blank"
                   rel="noreferrer"
                   className={`badge max-w-full gap-1.5 truncate bg-electric-50 px-3 py-1 font-mono text-electric-700 ${tracked.currentAction ? 'pointer-events-none opacity-60' : 'hover:bg-electric-100'}`}
@@ -108,7 +108,7 @@ export default function ProvisionCard({ eligible, envs, logs, onProvision, prese
                 </p>
                 <div className="flex gap-2">
                   {tracked && (
-                    <a href={`https://${tracked.stagingDomain}`} target="_blank" rel="noreferrer" className="btn-primary px-4 py-2">
+                    <a href={tracked.previewUrl || `https://${tracked.stagingDomain}`} target="_blank" rel="noreferrer" className="btn-primary px-4 py-2">
                       Open staging <ExternalLink className="h-4 w-4" />
                     </a>
                   )}
