@@ -1,0 +1,21 @@
+
+> test
+> npm --prefix frontend test
+
+
+> pkhosting-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/frontend
+
+ ✓ src/utils/overview.test.js (11 tests) 73ms
+ ✓ src/test/ciWorkflow.test.js (6 tests) 16ms
+ ✓ src/pages/dashboard/OverviewPage.test.jsx (1 test) 251ms
+ ✓ src/components/dashboard/overview/OverviewPanels.test.jsx (6 tests) 360ms
+
+ Test Files  4 passed (4)
+      Tests  24 passed (24)
+   Start at  14:14:57
+   Duration  6.37s (transform 519ms, setup 3.39s, collect 1.72s, tests 700ms, environment 9.93s, prepare 1.52s)
+

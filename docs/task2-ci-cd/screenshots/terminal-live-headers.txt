@@ -1,0 +1,9 @@
+HEAD https://www.pkhosting.com/ -> 200
+cache-control: s-maxage=60, stale-while-revalidate=31535940
+cf-cache-status: DYNAMIC
+cf-ray: a6ac951c3ff85220-LHE
+date: Wed, 16 Dec 2026 09:15:15 GMT
+server: cloudflare
+x-nextjs-cache: STALE
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300

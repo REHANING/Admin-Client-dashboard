@@ -1,0 +1,27 @@
+[
+  {
+    "name": "lint",
+    "cmd": "npm run lint",
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck",
+    "cmd": "npm run typecheck",
+    "exitCode": 0
+  },
+  {
+    "name": "test",
+    "cmd": "npm test",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "cmd": "npm run build",
+    "exitCode": 0
+  },
+  {
+    "name": "live-headers",
+    "cmd": "node frontend/scripts/ci/live-headers.mjs https://www.pkhosting.com/",
+    "exitCode": 0
+  }
+]
