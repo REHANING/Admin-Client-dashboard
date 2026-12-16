@@ -1,0 +1,17 @@
+[
+  {
+    "name": "lint",
+    "cmd": "npm run lint",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "cmd": "npm run build",
+    "exitCode": 0
+  },
+  {
+    "name": "test",
+    "cmd": "npm test",
+    "exitCode": 0
+  }
+]

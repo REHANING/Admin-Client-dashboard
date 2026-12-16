@@ -1,0 +1,18 @@
+
+> lint
+> npm --prefix frontend run lint
+
+
+> pkhosting-frontend@1.0.0 lint
+> eslint .
+
+
+C:\Projects\PKHostingweb\frontend\src\context\ConsentContext.jsx
+  47:9  warning  The 'categories' conditional could make the dependencies of useMemo Hook (at line 101) change on every render. To fix this, wrap the initialization of 'categories' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\Projects\PKHostingweb\frontend\src\utils\analytics.js
+  22:39  warning  Unused eslint-disable directive (no problems were reported from 'prefer-rest-params')
+
+✖ 2 problems (0 errors, 2 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

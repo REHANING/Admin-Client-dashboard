@@ -1,0 +1,146 @@
+
+> build
+> npm --prefix frontend run build
+
+
+> pkhosting-frontend@1.0.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 1740 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       1.02 kB │ gzip:   0.59 kB
+dist/assets/plus-jakarta-sans-vietnamese-800-normal-CxbopLd3.woff2    4.14 kB
+dist/assets/plus-jakarta-sans-vietnamese-600-normal-Y4VTTRme.woff2    4.20 kB
+dist/assets/plus-jakarta-sans-vietnamese-700-normal-CV6qDkkj.woff2    4.27 kB
+dist/assets/inter-vietnamese-400-normal-DMkecbls.woff2                4.97 kB
+dist/assets/inter-vietnamese-600-normal-Cc8MFFhd.woff2                5.10 kB
+dist/assets/inter-vietnamese-700-normal-DlLaEgI2.woff2                5.10 kB
+dist/assets/inter-vietnamese-500-normal-DOriooB6.woff2                5.11 kB
+dist/assets/inter-greek-ext-400-normal-DGGRlc-M.woff2                 5.26 kB
+dist/assets/inter-greek-ext-500-normal-C4iEst2y.woff2                 5.43 kB
+dist/assets/inter-greek-ext-600-normal-DRtmH8MT.woff2                 5.43 kB
+dist/assets/inter-greek-ext-700-normal-qfdV9bQt.woff2                 5.44 kB
+dist/assets/plus-jakarta-sans-vietnamese-800-normal-BkoGl_sr.woff     5.69 kB
+dist/assets/plus-jakarta-sans-vietnamese-600-normal-5YsyKbU1.woff     5.74 kB
+dist/assets/plus-jakarta-sans-vietnamese-700-normal-BCh_uG_5.woff     5.78 kB
+dist/assets/inter-vietnamese-400-normal-Bbgyi5SW.woff                 6.50 kB
+dist/assets/inter-vietnamese-500-normal-mJboJaSs.woff                 6.60 kB
+dist/assets/inter-vietnamese-700-normal-BZaoP0fm.woff                 6.63 kB
+dist/assets/inter-vietnamese-600-normal-BuLX-rYi.woff                 6.64 kB
+dist/assets/inter-greek-ext-400-normal-KugGGMne.woff                  7.06 kB
+dist/assets/inter-greek-ext-500-normal-2j5mBUwD.woff                  7.19 kB
+dist/assets/inter-greek-ext-600-normal-B8X0CLgF.woff                  7.21 kB
+dist/assets/inter-greek-ext-700-normal-BoQ6DsYi.woff                  7.22 kB
+dist/assets/inter-cyrillic-400-normal-obahsSVq.woff2                  7.71 kB
+dist/assets/inter-greek-400-normal-B4URO6DV.woff2                     7.78 kB
+dist/assets/inter-cyrillic-500-normal-BasfLYem.woff2                  7.90 kB
+dist/assets/inter-cyrillic-700-normal-CjBOestx.woff2                  7.90 kB
+dist/assets/inter-greek-700-normal-C3JjAnD8.woff2                     7.92 kB
+dist/assets/inter-greek-500-normal-BIZE56-Y.woff2                     7.92 kB
+dist/assets/inter-greek-600-normal-plRanbMR.woff2                     7.94 kB
+dist/assets/inter-cyrillic-600-normal-CWCymEST.woff2                  7.97 kB
+dist/assets/inter-cyrillic-400-normal-HOLc17fK.woff                   9.78 kB
+dist/assets/inter-cyrillic-700-normal-DrXBdSj3.woff                   9.91 kB
+dist/assets/inter-greek-400-normal-q2sYcFCs.woff                      9.92 kB
+dist/assets/inter-cyrillic-600-normal-4D_pXhcN.woff                   9.94 kB
+dist/assets/inter-cyrillic-500-normal-CxZf_p3X.woff                   9.94 kB
+dist/assets/inter-greek-700-normal-BUv2fZ6O.woff                      9.98 kB
+dist/assets/inter-greek-500-normal-Xzm54t5V.woff                      9.98 kB
+dist/assets/inter-greek-600-normal-BZpKdvQh.woff                     10.03 kB
+dist/assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2             10.23 kB
+dist/assets/inter-cyrillic-ext-500-normal-B0yAr1jD.woff2             10.43 kB
+dist/assets/inter-cyrillic-ext-600-normal-Dfes3d0z.woff2             10.48 kB
+dist/assets/inter-cyrillic-ext-700-normal-BjwYoWNd.woff2             10.50 kB
+dist/assets/plus-jakarta-sans-latin-ext-800-normal-B6BjB2Ju.woff2    10.80 kB
+dist/assets/plus-jakarta-sans-latin-ext-600-normal-DQgPU_Cg.woff2    10.90 kB
+dist/assets/plus-jakarta-sans-latin-ext-700-normal-BajbvANd.woff2    11.01 kB
+dist/assets/plus-jakarta-sans-latin-800-normal-CusIZhrK.woff2        11.90 kB
+dist/assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2        12.19 kB
+dist/assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2        12.24 kB
+dist/assets/inter-cyrillic-ext-400-normal-DQukG94-.woff              13.34 kB
+dist/assets/inter-cyrillic-ext-700-normal-LO58E6JB.woff              13.41 kB
+dist/assets/inter-cyrillic-ext-500-normal-BmqWE9Dz.woff              13.45 kB
+dist/assets/inter-cyrillic-ext-600-normal-Bcila6Z-.woff              13.46 kB
+dist/assets/plus-jakarta-sans-latin-ext-800-normal-BPkb-LBK.woff     15.41 kB
+dist/assets/plus-jakarta-sans-latin-ext-600-normal-B0WRRYJ1.woff     15.61 kB
+dist/assets/plus-jakarta-sans-latin-ext-700-normal-8-d-IyIQ.woff     15.62 kB
+dist/assets/plus-jakarta-sans-latin-800-normal-BRNHt2w0.woff         15.78 kB
+dist/assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff         16.08 kB
+dist/assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff         16.14 kB
+dist/assets/inter-latin-400-normal-C38fXH4l.woff2                    23.66 kB
+dist/assets/inter-latin-500-normal-Cerq10X2.woff2                    24.27 kB
+dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2                    24.36 kB
+dist/assets/inter-latin-600-normal-LgqL8muc.woff2                    24.45 kB
+dist/assets/inter-latin-400-normal-CyCys3Eg.woff                     30.70 kB
+dist/assets/inter-latin-600-normal-CiBQ2DWP.woff                     31.26 kB
+dist/assets/inter-latin-500-normal-BL9OpVg8.woff                     31.28 kB
+dist/assets/inter-latin-700-normal-BLAVimhd.woff                     31.32 kB
+dist/assets/inter-latin-ext-400-normal-C1nco2VV.woff2                35.00 kB
+dist/assets/inter-latin-ext-500-normal-CV4jyFjo.woff2                36.02 kB
+dist/assets/inter-latin-ext-700-normal-Ca8adRJv.woff2                36.24 kB
+dist/assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2                36.26 kB
+dist/assets/inter-latin-ext-400-normal-77YHD8bZ.woff                 47.56 kB
+dist/assets/inter-latin-ext-500-normal-BxGbmqWO.woff                 48.49 kB
+dist/assets/inter-latin-ext-700-normal-TidjK2hL.woff                 48.63 kB
+dist/assets/inter-latin-ext-600-normal-CIVaiw4L.woff                 48.67 kB
+dist/assets/index-BF9IFsTG.css                                       82.76 kB │ gzip:  18.86 kB
+dist/assets/usePolling-D_9VFMM-.js                                    0.28 kB │ gzip:   0.22 kB
+dist/assets/user-CQJ-k-c0.js                                          0.37 kB │ gzip:   0.29 kB
+dist/assets/smartphone-hq6dra-V.js                                    0.37 kB │ gzip:   0.29 kB
+dist/assets/credit-card-BwXgRVvs.js                                   0.38 kB │ gzip:   0.29 kB
+dist/assets/undo-2-BuejuHW6.js                                        0.38 kB │ gzip:   0.28 kB
+dist/assets/copy-BkMUypCY.js                                          0.41 kB │ gzip:   0.31 kB
+dist/assets/PageHeader-Dmpyk68W.js                                    0.41 kB │ gzip:   0.26 kB
+dist/assets/external-link-Cm9rCs57.js                                 0.42 kB │ gzip:   0.30 kB
+dist/assets/eye-CBhuevCL.js                                           0.43 kB │ gzip:   0.31 kB
+dist/assets/log-in-D1u3YoUw.js                                        0.43 kB │ gzip:   0.32 kB
+dist/assets/Field-B-ZY9g_Y.js                                         0.44 kB │ gzip:   0.27 kB
+dist/assets/git-branch-tLwW1HKr.js                                    0.45 kB │ gzip:   0.32 kB
+dist/assets/receipt-DmaYfqrE.js                                       0.46 kB │ gzip:   0.31 kB
+dist/assets/users-DZ07QHlS.js                                         0.47 kB │ gzip:   0.33 kB
+dist/assets/refresh-cw-S8zVfain.js                                    0.49 kB │ gzip:   0.33 kB
+dist/assets/save-BgButW-u.js                                          0.50 kB │ gzip:   0.33 kB
+dist/assets/file-text-m46B0kZe.js                                     0.50 kB │ gzip:   0.32 kB
+dist/assets/trash-2-Cadpz3Ju.js                                       0.53 kB │ gzip:   0.35 kB
+dist/assets/file-pen-BUvAsuE0.js                                      0.54 kB │ gzip:   0.36 kB
+dist/assets/calendar-clock-BwNWCmPP.js                                0.55 kB │ gzip:   0.36 kB
+dist/assets/package-SvZ0Qto7.js                                       0.56 kB │ gzip:   0.36 kB
+dist/assets/shield-off-HCY7NZvG.js                                    0.57 kB │ gzip:   0.39 kB
+dist/assets/EmptyState-DYc4S8h6.js                                    0.58 kB │ gzip:   0.34 kB
+dist/assets/database-backup-D1Bgydbu.js                               0.60 kB │ gzip:   0.40 kB
+dist/assets/KpiCard-CIoWSirR.js                                       0.86 kB │ gzip:   0.46 kB
+dist/assets/DashboardContext-DHayHnY3.js                              1.02 kB │ gzip:   0.55 kB
+dist/assets/Pagination-CYZV19nb.js                                    1.04 kB │ gzip:   0.56 kB
+dist/assets/ConfirmDialog-BF6vfs6z.js                                 1.19 kB │ gzip:   0.64 kB
+dist/assets/NotFoundPage-Ca3hZKqT.js                                  1.23 kB │ gzip:   0.66 kB
+dist/assets/StatusBadge-BASXFQeP.js                                   1.25 kB │ gzip:   0.52 kB
+dist/assets/Modal-B-fMqJpy.js                                         1.89 kB │ gzip:   0.89 kB
+dist/assets/pipelinePhases-Bknzsc18.js                                2.15 kB │ gzip:   0.86 kB
+dist/assets/TermsPage-BS015woP.js                                     2.55 kB │ gzip:   1.25 kB
+dist/assets/LoginPage-OZccT1Hm.js                                     3.11 kB │ gzip:   1.44 kB
+dist/assets/LegalLayout-BtxAEsVm.js                                   3.14 kB │ gzip:   1.29 kB
+dist/assets/FormField-BVe_bQfi.js                                     3.28 kB │ gzip:   1.53 kB
+dist/assets/CookiePolicyPage-BddRs0LI.js                              3.79 kB │ gzip:   1.57 kB
+dist/assets/RegisterPage-CH_8kswX.js                                  5.27 kB │ gzip:   2.17 kB
+dist/assets/AdminLayout-13IjcQM8.js                                   6.05 kB │ gzip:   2.45 kB
+dist/assets/PrivacyPolicyPage-DmojFvfm.js                             6.21 kB │ gzip:   2.40 kB
+dist/assets/DashboardLayout-Cbahkdp8.js                               6.35 kB │ gzip:   2.35 kB
+dist/assets/DomainsSslPage-_MzGhMB7.js                                6.53 kB │ gzip:   2.33 kB
+dist/assets/PrivacyDataPage-j19m_zvK.js                               6.90 kB │ gzip:   2.94 kB
+dist/assets/StagingMonitorPage-DfSZA4rr.js                            7.03 kB │ gzip:   2.85 kB
+dist/assets/BillingPage-CzlDDfWz.js                                   8.37 kB │ gzip:   2.69 kB
+dist/assets/BackupsPage-CS0uH3PV.js                                   8.43 kB │ gzip:   3.03 kB
+dist/assets/AdminOverviewPage-CG3bIXda.js                             8.51 kB │ gzip:   2.76 kB
+dist/assets/DomainsManagerPage-CcZnigmt.js                           11.79 kB │ gzip:   3.89 kB
+dist/assets/DeploymentLogsConsole-D1mrsYpL.js                        12.17 kB │ gzip:   4.16 kB
+dist/assets/CmsPage-C0aeAotJ.js                                      15.93 kB │ gzip:   5.85 kB
+dist/assets/OverviewPage-Bk7l7TTu.js                                 18.84 kB │ gzip:   5.64 kB
+dist/assets/UsersPage-Ba9tQVL2.js                                    19.04 kB │ gzip:   4.97 kB
+dist/assets/CheckoutModal-C1SVu3c0.js                                19.73 kB │ gzip:   6.37 kB
+dist/assets/PlansManagerPage-BqWrGa1p.js                             27.69 kB │ gzip:   8.38 kB
+dist/assets/StagingPage-QcF2UdGM.js                                  30.56 kB │ gzip:   9.17 kB
+dist/assets/index-1FN4UF8R.js                                       327.08 kB │ gzip: 105.33 kB
+✓ built in 8.42s
