@@ -44,7 +44,7 @@ describe('UpcomingRenewalsPanel', () => {
 
   it('shows an empty state and links to billing', () => {
     wrap(<UpcomingRenewalsPanel loading={false} renewals={[]} />);
-    expect(screen.getByText(/Nothing renews in the next 60 days/)).toBeInTheDocument();
+    expect(screen.getByText(/No expiry dates in the next 60 days or the previous 30 days/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Billing & renewals/ })).toHaveAttribute('href', '/dashboard/billing');
   });
 });

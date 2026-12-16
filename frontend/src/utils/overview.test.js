@@ -54,6 +54,7 @@ describe('getUpcomingRenewals', () => {
     sub({ domainName: 'edge.pk', expiresAt: inDays(60) }),
     sub({ domainName: 'pending.pk', status: 'pending', expiresAt: inDays(5) }),
     sub({ domainName: 'nodate.pk', expiresAt: undefined }),
+    sub({ domainName: 'old.pk', status: 'suspended', expiresAt: inDays(-31) }),
   ];
 
   it('returns services inside the window, soonest (and overdue) first', () => {
@@ -70,6 +71,13 @@ describe('getUpcomingRenewals', () => {
   it('respects a custom window', () => {
     expect(getUpcomingRenewals(subs, { now: NOW, windowDays: 400 })).toHaveLength(4);
     expect(getUpcomingRenewals(subs, { now: NOW, windowDays: 7 }).map((r) => r.domainName)).toEqual(['lapsed.pk']);
+  });
+
+  it('keeps lapsed services from the previous 30 days only, like the live dashboard', () => {
+    const names = getUpcomingRenewals(subs, { now: NOW }).map((r) => r.domainName);
+    expect(names).toContain('lapsed.pk');
+    expect(names).not.toContain('old.pk');
+    expect(getUpcomingRenewals(subs, { now: NOW, lookbackDays: 31 }).map((r) => r.domainName)[0]).toBe('old.pk');
   });
 
   it('handles empty input', () => {

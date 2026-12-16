@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CalendarClock, RefreshCw } from 'lucide-react';
 import { formatDate, formatPKR } from '../../../utils/format';
-import { daysLeftLabel, RENEWAL_WINDOW_DAYS } from '../../../utils/overview';
+import { daysLeftLabel, RENEWAL_WINDOW_DAYS, RENEWAL_LOOKBACK_DAYS } from '../../../utils/overview';
 
 const TONE = {
   overdue: 'bg-red-100 text-red-700',
@@ -10,7 +10,7 @@ const TONE = {
   upcoming: 'bg-slate-100 text-slate-600',
 };
 
-/** Services renewing within the next RENEWAL_WINDOW_DAYS days, soonest first. */
+/** Services renewing in the next RENEWAL_WINDOW_DAYS days or lapsed in the previous RENEWAL_LOOKBACK_DAYS, soonest first. */
 export default function UpcomingRenewalsPanel({ renewals, loading }) {
   return (
     <section className="card flex flex-col" aria-labelledby="renewals-title">
@@ -40,7 +40,7 @@ export default function UpcomingRenewalsPanel({ renewals, loading }) {
           ))}
         </ul>
       ) : (
-        <div className="p-5 text-sm text-slate-500">Nothing renews in the next {RENEWAL_WINDOW_DAYS} days.</div>
+        <div className="p-5 text-sm text-slate-500">No expiry dates in the next {RENEWAL_WINDOW_DAYS} days or the previous {RENEWAL_LOOKBACK_DAYS} days.</div>
       )}
       <footer className="mt-auto border-t border-slate-100 px-5 py-3 text-right">
         <Link to="/dashboard/billing" className="text-sm font-semibold text-brand-600 hover:text-brand-700">Billing & renewals →</Link>

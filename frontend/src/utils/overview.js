@@ -5,6 +5,8 @@
 const DAY = 86400000;
 
 export const RENEWAL_WINDOW_DAYS = 60;
+/** Same window as the live dashboard's empty text: "next 60 days or the previous 30 days". */
+export const RENEWAL_LOOKBACK_DAYS = 30;
 
 /** Whole days from `now` until `date` (negative when the date has passed). */
 export const daysUntil = (date, now = new Date()) => {
@@ -38,10 +40,13 @@ export const getActiveServices = (subscriptions = []) =>
     .sort((a, b) => (a.type === b.type ? a.domainName.localeCompare(b.domainName) : a.type === 'hosting' ? -1 : 1));
 
 /**
- * Services that renew (or have lapsed) within `windowDays`, soonest first.
- * Pending orders are ignored: they have not started yet.
+ * Services that renew in the next `windowDays` days or lapsed in the previous
+ * `lookbackDays` days, soonest first. Pending orders are ignored: they have not started yet.
  */
-export const getUpcomingRenewals = (subscriptions = [], { now = new Date(), windowDays = RENEWAL_WINDOW_DAYS } = {}) =>
+export const getUpcomingRenewals = (
+  subscriptions = [],
+  { now = new Date(), windowDays = RENEWAL_WINDOW_DAYS, lookbackDays = RENEWAL_LOOKBACK_DAYS } = {}
+) =>
   subscriptions
     .filter((s) => (s.status === 'active' || s.status === 'suspended') && s.expiresAt)
     .map((s) => {
@@ -59,7 +64,7 @@ export const getUpcomingRenewals = (subscriptions = [], { now = new Date(), wind
         billingCycle: s.billingCycle,
       };
     })
-    .filter((r) => r.daysLeft !== null && r.daysLeft <= windowDays)
+    .filter((r) => r.daysLeft !== null && r.daysLeft >= -lookbackDays && r.daysLeft <= windowDays)
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
 const PRIORITY_WEIGHT = { high: 0, normal: 1, low: 2 };
