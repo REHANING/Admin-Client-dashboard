@@ -30,7 +30,7 @@ export default function OpenTicketsPanel({ tickets, loading }) {
                 <span className={`badge shrink-0 capitalize ${PRIORITY[t.priority] || PRIORITY.normal}`}>{t.priority}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                <span className="capitalize">{t.department} · last reply {formatDate(t.lastReplyAt)}</span>
+                <span><span className="capitalize">{t.department}</span> · last reply {formatDate(t.lastReplyAt)}</span>
                 {t.needsYourReply ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-violet-700"><MessageSquareReply className="h-3 w-3" /> Support replied: your turn</span>
                 ) : (
