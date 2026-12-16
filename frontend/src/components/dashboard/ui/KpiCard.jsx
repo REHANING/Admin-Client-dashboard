@@ -5,7 +5,7 @@ const TONES = {
   amber: 'bg-amber-50 text-amber-600',
 };
 
-export default function KpiCard({ icon: Icon, label, value, hint, tone = 'brand', loading = false }) {
+export default function KpiCard({ icon: Icon, label, value, hint = undefined, tone = 'brand', loading = false }) {
   return (
     <div className="card flex items-center gap-4 p-5">
       <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>

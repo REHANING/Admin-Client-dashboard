@@ -1,3 +1,4 @@
+// @ts-check
 import { LifeBuoy, MessageSquareReply } from 'lucide-react';
 import { formatDate } from '../../../utils/format';
 

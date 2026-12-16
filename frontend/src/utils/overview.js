@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Pure helpers for the client overview (active services, upcoming renewals, open tickets).
  * Kept free of React so they can be unit-tested directly.

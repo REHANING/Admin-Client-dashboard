@@ -1,3 +1,4 @@
+// @ts-check
 import { Link } from 'react-router-dom';
 import { Server, Globe, Layers } from 'lucide-react';
 import { formatDate } from '../../../utils/format';

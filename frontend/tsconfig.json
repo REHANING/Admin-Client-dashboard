@@ -1,0 +1,19 @@
+{
+  // Type checks for a JavaScript project (run with `npm run typecheck`).
+  // checkJs is off, so only files that start with `// @ts-check` are checked.
+  // Add `// @ts-check` to a file once it type-checks cleanly; the list grows over time.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["vite/client", "vitest/globals"]
+  },
+  "include": ["src", "scripts/ci"]
+}

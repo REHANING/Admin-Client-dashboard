@@ -1,3 +1,4 @@
+// @ts-check
 import { describe, it, expect } from 'vitest';
 import { daysUntil, renewalUrgency, daysLeftLabel, getActiveServices, getUpcomingRenewals, getOpenTickets } from './overview';
 

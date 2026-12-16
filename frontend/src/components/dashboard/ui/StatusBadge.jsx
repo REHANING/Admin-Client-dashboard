@@ -17,7 +17,7 @@ const MAP = {
   in_progress: { label: 'IN_PROGRESS', cls: 'bg-electric-50 text-electric-700', spin: true },
 };
 
-export default function StatusBadge({ status, label, className = '' }) {
+export default function StatusBadge({ status, label = undefined, className = '' }) {
   const s = MAP[status] || { label: status, cls: 'bg-slate-100 text-slate-600', dot: 'bg-slate-400' };
   return (
     <span className={`badge whitespace-nowrap ${s.cls} ${className}`}>

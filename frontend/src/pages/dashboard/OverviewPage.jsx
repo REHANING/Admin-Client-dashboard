@@ -1,3 +1,4 @@
+// @ts-check
 import { Link } from 'react-router-dom';
 import { useMemo } from 'react';
 import { Server, Globe, ShieldCheck, Plus, AlertCircle, ArrowRight, RefreshCw, Layers, CalendarClock, LifeBuoy } from 'lucide-react';

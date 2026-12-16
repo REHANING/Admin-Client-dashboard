@@ -1,3 +1,4 @@
+// @ts-check
 import { Link } from 'react-router-dom';
 import { CalendarClock, RefreshCw } from 'lucide-react';
 import { formatDate, formatPKR } from '../../../utils/format';

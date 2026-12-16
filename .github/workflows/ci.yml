@@ -1,0 +1,96 @@
+# CI/CD for the PKHosting LOCAL DEMO REPLICA (not the live pkhosting.com site).
+# Every push and pull request runs lint, type checks, unit tests and a production build.
+# The "preview" job builds a preview of the branch and attaches it to the run as a
+# downloadable artifact. The demo is never deployed, so there is no hosted preview URL.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  checks:
+    name: Lint, type check, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  preview:
+    name: Preview build
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build preview
+        run: npm run build
+
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-run-${{ github.run_number }}
+          path: frontend/dist
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Write preview instructions to the run summary
+        run: |
+          {
+            echo "## Preview build (local demo replica, not deployed)"
+            echo ""
+            echo "Commit: \`${GITHUB_SHA}\`"
+            echo ""
+            echo "The demo is never hosted, so this preview is a downloadable build, not a URL."
+            echo "1. Download the **preview-…** artifact from this run and unzip it into \`frontend/dist\`."
+            echo "2. Run \`npm --prefix frontend run preview\` and open http://localhost:4173."
+          } >> "$GITHUB_STEP_SUMMARY"

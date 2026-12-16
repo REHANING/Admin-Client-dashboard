@@ -1,0 +1,55 @@
+// @ts-check
+// Guards the CI workflow: if a step is removed, reordered or points at a script that
+// does not exist, this test fails locally before the change reaches GitHub.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { parse } from 'yaml';
+import { describe, it, expect } from 'vitest';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..', '..', '..');
+const workflow = parse(readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8'));
+const pkg = JSON.parse(readFileSync(path.join(root, 'frontend/package.json'), 'utf8'));
+
+/** @param {any} job */
+const runSteps = (job) => job.steps.filter((/** @type {any} */ s) => s.run).map((/** @type {any} */ s) => s.run.trim());
+
+describe('CI workflow (.github/workflows/ci.yml)', () => {
+  it('runs on every push, on pull requests and by hand', () => {
+    expect(workflow.on.push.branches).toEqual(['**']);
+    expect(workflow.on).toHaveProperty('pull_request');
+    expect(workflow.on).toHaveProperty('workflow_dispatch');
+  });
+
+  it('only needs read access to the repo', () => {
+    expect(workflow.permissions).toEqual({ contents: 'read' });
+  });
+
+  it('checks job installs, then runs lint, type check, unit tests and build in that order', () => {
+    expect(runSteps(workflow.jobs.checks)).toEqual(['npm ci', 'npm run lint', 'npm run typecheck', 'npm test', 'npm run build']);
+  });
+
+  it('every npm script the workflow calls exists in frontend/package.json', () => {
+    const used = Object.values(workflow.jobs)
+      .flatMap(runSteps)
+      .flatMap((cmd) => [...cmd.matchAll(/npm (?:--prefix frontend )?run ([\w:-]+)/g)].map((m) => m[1]));
+    expect(used.length).toBeGreaterThan(0);
+    for (const name of [...used, 'test']) expect(pkg.scripts).toHaveProperty(name);
+  });
+
+  it('caches npm with the frontend lock file and uses one Node version for all jobs', () => {
+    for (const job of Object.values(workflow.jobs)) {
+      const setup = job.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/setup-node'));
+      expect(setup.with).toMatchObject({ cache: 'npm', 'cache-dependency-path': 'frontend/package-lock.json', 'node-version': '${{ env.NODE_VERSION }}' });
+    }
+  });
+
+  it('preview job waits for the checks and uploads the built site as an artifact', () => {
+    const preview = workflow.jobs.preview;
+    expect(preview.needs).toBe('checks');
+    const upload = preview.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/upload-artifact'));
+    expect(upload.with).toMatchObject({ path: 'frontend/dist', 'if-no-files-found': 'error' });
+    expect(upload.with.name).not.toMatch(/ref_name/); // branch names can contain "/", which artifact names cannot
+  });
+});
