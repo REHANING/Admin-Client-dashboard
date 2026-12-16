@@ -66,4 +66,7 @@ router.post('/staging/:id/reset', id, stagingCtrl.resetStaging);
 router.get('/deployments', paginationQuery, ctrl.listDeployments);
 router.get('/deployments/:logId', mongoIdParam('logId'), validate, stagingCtrl.getDeploymentLog);
 
+// Error monitoring & uptime alerts overview (Task 4)
+router.get('/monitoring', require('../monitoring/adminMonitoring').getMonitoring);
+
 module.exports = router;

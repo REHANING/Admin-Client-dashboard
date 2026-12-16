@@ -27,7 +27,7 @@ const report = {
   incidents: [
     {
       id: 'a1', service: 'website', serviceName: 'Website', title: 'Website: not responding', status: 'resolved', source: 'automatic',
-      startedAt: '2026-12-16T10:02:00Z', resolvedAt: '2026-12-16T10:06:00Z', durationText: '4 min',
+      startedAt: '2026-12-16T10:02:00Z', resolvedAt: '2026-12-16T10:06:00Z', durationText: '4 min', teamAlertedAt: '2026-12-16T10:02:01Z',
       updates: [
         { status: 'resolved', message: 'Automatic check: Website passed 2 checks in a row and is working again. Affected for about 4 min.', at: '2026-12-16T10:06:00Z' },
         { status: 'investigating', message: 'Automatic check: Website failed 2 checks in a row (connection refused). We are looking into it.', at: '2026-12-16T10:02:00Z' },
@@ -58,7 +58,7 @@ describe('StatusPage', () => {
     const incident = screen.getByTestId('incident');
     expect(incident).toHaveAttribute('data-status', 'resolved');
     expect(within(incident).getByText('Website: not responding')).toBeInTheDocument();
-    expect(incident).toHaveTextContent('16 Dec 2026, 15:02 PKT → 16 Dec 2026, 15:06 PKT · 4 min');
+    expect(incident).toHaveTextContent('16 Dec 2026, 15:02 PKT → 16 Dec 2026, 15:06 PKT · 4 min · detected automatically · team alerted 16 Dec 2026, 15:02 PKT');
     expect(incident).toHaveTextContent('failed 2 checks in a row (connection refused)');
   });
 

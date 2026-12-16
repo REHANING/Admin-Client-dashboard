@@ -37,6 +37,8 @@ app.use(
     credentials: true,
   })
 );
+// LOCAL DEMO ONLY: mock Sentry receiver + alert webhook (MOCK_MONITORING=true). Before the JSON parser on purpose.
+require('./monitoring/mockMonitoring').mountMockMonitoring(app);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(mongoSanitize);

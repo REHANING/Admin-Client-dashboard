@@ -24,6 +24,11 @@ const incidentSchema = new mongoose.Schema(
     startedAt: { type: Date, required: true, index: true },
     resolvedAt: { type: Date, default: null },
     updates: { type: [updateSchema], default: [] },
+    // When the team was alerted, and through which channels (see monitoring/alerts.js).
+    alerts: {
+      type: [new mongoose.Schema({ type: { type: String, enum: ['opened', 'resolved'] }, at: Date, delivered: [String] }, { _id: false })],
+      default: [],
+    },
   },
   { timestamps: true, versionKey: false }
 );

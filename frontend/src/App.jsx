@@ -13,6 +13,8 @@ const PrivacyPolicyPage = lazy(() => import('./pages/legal/PrivacyPolicyPage'));
 const CookiePolicyPage = lazy(() => import('./pages/legal/CookiePolicyPage'));
 const TermsPage = lazy(() => import('./pages/legal/TermsPage'));
 const StatusPage = lazy(() => import('./pages/StatusPage'));
+// LOCAL DEMO ONLY: a page that crashes on purpose, to test error monitoring.
+const DemoCrashPage = import.meta.env.VITE_MONITORING_DEMO === 'true' ? lazy(() => import('./pages/DemoCrashPage')) : null;
 const PrivacyDataPage = lazy(() => import('./pages/dashboard/PrivacyDataPage'));
 // Admin CMS (Phase 4)
 const AdminLayout = lazy(() => import('./components/admin/layout/AdminLayout'));
@@ -22,6 +24,7 @@ const DomainsManagerPage = lazy(() => import('./pages/admin/DomainsManagerPage')
 const CmsPage = lazy(() => import('./pages/admin/CmsPage'));
 const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
 const StagingMonitorPage = lazy(() => import('./pages/admin/StagingMonitorPage'));
+const MonitoringPage = lazy(() => import('./pages/admin/MonitoringPage'));
 
 // Client Area (Phase 3)
 const DashboardLayout = lazy(() => import('./components/dashboard/layout/DashboardLayout'));
@@ -44,6 +47,7 @@ export default function App() {
           <Route path="cookie-policy" element={<CookiePolicyPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="status" element={<StatusPage />} />
+          {DemoCrashPage && <Route path="demo/crash" element={<DemoCrashPage />} />}
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -57,6 +61,7 @@ export default function App() {
             <Route path="cms" element={<CmsPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="staging" element={<StagingMonitorPage />} />
+            <Route path="monitoring" element={<MonitoringPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

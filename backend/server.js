@@ -1,4 +1,8 @@
 const { port, nodeEnv } = require('./config/env');
+// Error monitoring starts before the app is loaded (off unless SENTRY_DSN is set).
+const { initSentry, flushSentry } = require('./monitoring/sentry');
+
+initSentry();
 const { connectDB, disconnectDB } = require('./config/db');
 const { recoverInterruptedOperations } = require('./utils/stagingEngine');
 const app = require('./app');
@@ -34,6 +38,7 @@ const shutdown = (signal) => {
   stopStatusMonitor();
   const close = server ? new Promise((resolve) => server.close(resolve)) : Promise.resolve();
   close
+    .then(() => flushSentry())
     .then(disconnectDB)
     .then(() => {
       clearTimeout(forceExit);

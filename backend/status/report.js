@@ -49,6 +49,8 @@ const buildStatusReport = async ({ services, store, now = new Date(), days = log
       resolvedAt: i.resolvedAt,
       durationText: i.resolvedAt ? logic.formatDuration(new Date(i.resolvedAt) - new Date(i.startedAt)) : null,
       updates: [...i.updates].sort((a, b) => new Date(b.at) - new Date(a.at)),
+      // Public: only when the team was alerted, not how.
+      teamAlertedAt: (i.alerts || []).find((a) => a.type === 'opened' && a.delivered?.length)?.at || null,
     })),
   };
 };

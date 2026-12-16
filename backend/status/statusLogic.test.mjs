@@ -66,6 +66,7 @@ describe('formatDuration and incident text', () => {
       title: 'Website: not responding',
       message: 'Automatic check: Website failed 2 checks in a row (timed out). We are looking into it.',
     });
+    expect(logic.openIncidentText({ name: 'Client area & billing' }, 'high server error rate').title).toBe('Client area & billing: high server error rate');
     expect(logic.resolveIncidentText(s, '2026-12-16T10:00:00Z', '2026-12-16T10:04:30Z')).toMatch(/passed 2 checks in a row.*about 4 min\./);
   });
 });

@@ -1,4 +1,4 @@
-export default function PageHeader({ title, subtitle, actions }) {
+export default function PageHeader({ title, subtitle, actions = undefined }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>

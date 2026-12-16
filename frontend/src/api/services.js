@@ -61,6 +61,7 @@ const crud = (base) => ({
 
 export const adminApi = {
   stats: () => unwrap(axiosClient.get('/admin/stats')),
+  monitoring: () => unwrap(axiosClient.get('/admin/monitoring')),
   plans: crud('/admin/plans'),
   domains: crud('/admin/domains'),
   siteConfig: {

@@ -1,5 +1,5 @@
 /** MongoDB storage for the status monitor and the public status API. */
-const { StatusCheck, Incident } = require('../models');
+const { StatusCheck, Incident, Alert } = require('../models');
 
 const store = {
   saveCheck: (doc) => StatusCheck.create(doc),
@@ -14,10 +14,15 @@ const store = {
     Incident.create({ service, serviceName, title, startedAt, status: 'investigating', updates: [{ status: 'investigating', message, at: startedAt }] }),
 
   resolveIncident: (incident, { resolvedAt, message }) =>
-    Incident.updateOne(
+    Incident.findOneAndUpdate(
       { _id: incident._id, status: 'investigating' },
-      { $set: { status: 'resolved', resolvedAt }, $push: { updates: { status: 'resolved', message, at: resolvedAt } } }
+      { $set: { status: 'resolved', resolvedAt }, $push: { updates: { status: 'resolved', message, at: resolvedAt } } },
+      { new: true }
     ),
+
+  recordIncidentAlert: (incidentId, { type, at, delivered }) => Incident.updateOne({ _id: incidentId }, { $push: { alerts: { type, at, delivered } } }),
+
+  saveAlert: (alert) => Alert.create(alert),
 
   /** Per service and UTC day since `since`: [{ service, date, total, ok }]. */
   dailyBuckets: (since) =>

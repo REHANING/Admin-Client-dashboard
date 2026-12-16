@@ -26,6 +26,7 @@ export default function IncidentHistory({ incidents, historyDays }) {
           <p className="text-xs text-slate-500">
             {formatPkt(i.startedAt)}
             {i.resolvedAt ? ` → ${formatPkt(i.resolvedAt)} · ${i.durationText}` : ' · still open'} · detected automatically
+            {i.teamAlertedAt ? ` · team alerted ${formatPkt(i.teamAlertedAt)}` : ''}
           </p>
           <ul className="mt-2 space-y-1 border-l-2 border-slate-100 pl-3">
             {i.updates.map((/** @type {any} */ u) => (

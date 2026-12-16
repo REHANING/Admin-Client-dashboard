@@ -98,7 +98,8 @@ const formatDuration = (ms) => {
 
 /** Public text for a new automatic incident. */
 const openIncidentText = (service, reason, count = OPEN_AFTER) => ({
-  title: `${service.name}: not responding`,
+  // A burst of server errors is not the same as "down": say what is actually wrong.
+  title: reason === 'high server error rate' ? `${service.name}: high server error rate` : `${service.name}: not responding`,
   message: `Automatic check: ${service.name} failed ${count} checks in a row (${reason || 'no reason given'}). We are looking into it.`,
 });
 

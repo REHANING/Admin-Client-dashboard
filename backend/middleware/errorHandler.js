@@ -1,5 +1,7 @@
 const ApiError = require('../utils/ApiError');
 const { isProduction } = require('../config/env');
+const { reportError } = require('../monitoring/sentry');
+const { serverErrors } = require('../monitoring/errorRate');
 
 const notFound = (req, _res, next) => {
   next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
@@ -41,6 +43,9 @@ const errorHandler = (err, req, res, _next) => {
 
   if (!apiError || statusCode >= 500) {
     console.error(`✖ [${req.method} ${req.originalUrl}]`, err);
+    // Unexpected server errors go to error monitoring and count towards the status page's error rate.
+    serverErrors.record();
+    reportError(err, { method: req.method, path: req.originalUrl.split('?')[0] });
   }
 
   const body = {

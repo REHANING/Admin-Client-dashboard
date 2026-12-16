@@ -10,4 +10,5 @@ module.exports = {
   Ticket: require('./Ticket'),
   StatusCheck: require('./StatusCheck'),
   Incident: require('./Incident'),
+  Alert: require('./Alert'),
 };

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Gauge, Package, Globe, FileEdit, Users, GitBranch, ShieldAlert, X } from 'lucide-react';
+import { Gauge, Package, Globe, FileEdit, Users, GitBranch, ShieldAlert, Activity, X } from 'lucide-react';
 import Logo from '../../ui/Logo';
 
 export const ADMIN_NAV = [
@@ -9,6 +9,7 @@ export const ADMIN_NAV = [
   { to: '/admin/cms', label: 'Website Content (CMS)', icon: FileEdit },
   { to: '/admin/users', label: 'Users & Subscriptions', icon: Users },
   { to: '/admin/staging', label: 'Global Staging & Logs', icon: GitBranch },
+  { to: '/admin/monitoring', label: 'Monitoring & Alerts', icon: Activity },
 ];
 
 export default function AdminSidebar({ open, onClose }) {

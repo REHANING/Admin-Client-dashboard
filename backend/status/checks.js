@@ -8,6 +8,7 @@
 const mongoose = require('mongoose');
 const { docker } = require('../staging/docker/dockerCli');
 const { port, clientUrls } = require('../config/env');
+const { serverErrors } = require('../monitoring/errorRate');
 
 const TIMEOUT_MS = Number(process.env.STATUS_CHECK_TIMEOUT_MS) || 5000;
 
@@ -58,15 +59,42 @@ const dockerCheck = () =>
     }
   });
 
+/**
+ * Fails when the API has had at least `threshold` unexpected server errors (5xx) in the error window,
+ * even if its health endpoint still answers. Connects error monitoring to the status page.
+ */
+const errorRateCheck = (counter, threshold) => async () => {
+  const n = counter.count();
+  return n >= threshold ? { ok: false, latencyMs: 0, reason: 'high server error rate' } : { ok: true, latencyMs: 0, reason: null };
+};
+
+/** All checks must pass; the first failure wins. Latency is the slowest. */
+const allOf = (...checks) => async () => {
+  let latencyMs = 0;
+  for (const check of checks) {
+    const r = await check();
+    latencyMs = Math.max(latencyMs, r.latencyMs);
+    if (!r.ok) return { ...r, latencyMs };
+  }
+  return { ok: true, latencyMs, reason: null };
+};
+
+const ERROR_THRESHOLD = Number(process.env.STATUS_ERROR_THRESHOLD) || 5;
+
 const websiteUrl = process.env.STATUS_WEBSITE_URL || clientUrls[0];
 const apiUrl = process.env.STATUS_API_URL || `http://127.0.0.1:${port}/api/health`;
 
 /** Order = order on the page. */
 const SERVICES = [
   { key: 'website', name: 'Website', description: 'The demo website is serving pages.', check: httpCheck(websiteUrl) },
-  { key: 'client-area', name: 'Client area & billing', description: 'The API behind login, the dashboard and billing is answering.', check: httpCheck(apiUrl) },
+  {
+    key: 'client-area',
+    name: 'Client area & billing',
+    description: 'The API behind login, the dashboard and billing is answering without a burst of server errors.',
+    check: allOf(httpCheck(apiUrl), errorRateCheck(serverErrors, ERROR_THRESHOLD)),
+  },
   { key: 'database', name: 'Database', description: 'The database answers a ping.', check: mongoCheck },
   { key: 'staging-node', name: 'Staging node (Docker)', description: 'The Docker engine that runs staging sites is answering.', check: dockerCheck },
 ];
 
-module.exports = { SERVICES, httpCheck, mongoCheck, dockerCheck, publicReason };
+module.exports = { SERVICES, httpCheck, mongoCheck, dockerCheck, publicReason, errorRateCheck, allOf };

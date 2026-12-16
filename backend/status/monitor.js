@@ -11,8 +11,18 @@ const logic = require('./statusLogic');
  * @param {object} deps.store  saveCheck, recentResults, findOpenIncident, openIncident, resolveIncident
  * @param {() => Date} [deps.now]
  * @param {(msg: string) => void} [deps.log]
+ * @param {(type: 'opened'|'resolved', incident: object) => Promise<unknown>} [deps.onIncident]  e.g. send alerts
  */
-const createMonitor = ({ services, store, now = () => new Date(), log = () => {}, openAfter = logic.OPEN_AFTER, resolveAfter = logic.RESOLVE_AFTER }) => {
+const createMonitor = ({ services, store, now = () => new Date(), log = () => {}, onIncident = async () => {}, openAfter = logic.OPEN_AFTER, resolveAfter = logic.RESOLVE_AFTER }) => {
+  // A failing alert must never stop the checks.
+  const runHook = async (type, incident) => {
+    try {
+      await onIncident(type, incident);
+    } catch (err) {
+      log(`status: alert for ${incident?.service} failed: ${err.message}`);
+    }
+  };
+
   const checkService = async (service) => {
     const result = await service.check();
     const at = now();
@@ -24,11 +34,13 @@ const createMonitor = ({ services, store, now = () => new Date(), log = () => {}
 
     if (action === 'open') {
       const text = logic.openIncidentText(service, result.reason, openAfter);
-      await store.openIncident({ service: service.key, serviceName: service.name, title: text.title, startedAt: at, message: text.message });
+      const created = await store.openIncident({ service: service.key, serviceName: service.name, title: text.title, startedAt: at, message: text.message });
       log(`status: incident opened for ${service.key} (${result.reason})`);
+      await runHook('opened', created);
     } else if (action === 'resolve') {
-      await store.resolveIncident(open, { resolvedAt: at, message: logic.resolveIncidentText(service, open.startedAt, at, resolveAfter) });
+      const resolved = await store.resolveIncident(open, { resolvedAt: at, message: logic.resolveIncidentText(service, open.startedAt, at, resolveAfter) });
       log(`status: incident resolved for ${service.key}`);
+      await runHook('resolved', resolved);
     }
     return { service: service.key, ...result, action };
   };

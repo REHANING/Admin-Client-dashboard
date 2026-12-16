@@ -9,9 +9,25 @@ const { SERVICES } = require('./checks');
 const store = require('./store');
 const { createMonitor } = require('./monitor');
 const { buildStatusReport } = require('./report');
+const { createAlerter } = require('../monitoring/alerts');
+const { isSentryEnabled, reportIncident } = require('../monitoring/sentry');
+const { clientUrls } = require('../config/env');
 
 const intervalMs = Math.max(5000, Number(process.env.STATUS_CHECK_INTERVAL_MS) || 60000);
-const monitor = createMonitor({ services: SERVICES, store, log: (m) => console.log(m) });
+const alerter = createAlerter({
+  webhookUrl: process.env.ALERT_WEBHOOK_URL,
+  statusPageUrl: process.env.STATUS_PAGE_URL || `${clientUrls[0]}/status`,
+  sentry: { enabled: isSentryEnabled, report: reportIncident },
+  saveAlert: store.saveAlert,
+});
+
+/** Uptime alert for every incident the monitor opens or resolves; the incident records when the team was told. */
+const onIncident = async (type, incident) => {
+  const { at, delivered } = await alerter.notify(type, incident);
+  await store.recordIncidentAlert(incident._id, { type, at, delivered });
+};
+
+const monitor = createMonitor({ services: SERVICES, store, onIncident, log: (m) => console.log(m) });
 
 const startStatusMonitor = () => {
   if (process.env.STATUS_MONITOR === 'off') return;

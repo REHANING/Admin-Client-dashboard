@@ -1,4 +1,7 @@
 import { StrictMode } from 'react';
+// Error monitoring first, so errors during start-up are caught too (off unless VITE_SENTRY_DSN is set).
+import { initSentry } from './monitoring/sentry';
+import AppErrorBoundary from './components/AppErrorBoundary';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
@@ -18,6 +21,8 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 import './index.css';
 
+initSentry();
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
@@ -26,7 +31,9 @@ createRoot(document.getElementById('root')).render(
           <ConsentProvider>
             <AuthProvider>
               <CheckoutProvider>
-                <App />
+                <AppErrorBoundary>
+                  <App />
+                </AppErrorBoundary>
                 <CookieBanner />
               </CheckoutProvider>
             </AuthProvider>

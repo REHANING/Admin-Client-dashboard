@@ -12,7 +12,11 @@ const memoryStore = () => {
     saveCheck: async (c) => checks.push(c),
     recentResults: async (service, n) => checks.filter((c) => c.service === service).slice(-n).reverse().map((c) => c.ok),
     findOpenIncident: async (service) => incidents.find((i) => i.service === service && i.status === 'investigating') || null,
-    openIncident: async ({ message, ...i }) => incidents.push({ _id: `i${incidents.length + 1}`, ...i, status: 'investigating', source: 'automatic', resolvedAt: null, updates: [{ status: 'investigating', message, at: i.startedAt }] }),
+    openIncident: async ({ message, ...i }) => {
+      const doc = { _id: `i${incidents.length + 1}`, ...i, status: 'investigating', source: 'automatic', resolvedAt: null, updates: [{ status: 'investigating', message, at: i.startedAt }], alerts: [] };
+      incidents.push(doc);
+      return doc;
+    },
     resolveIncident: async (inc, { resolvedAt, message }) => Object.assign(inc, { status: 'resolved', resolvedAt, updates: [...inc.updates, { status: 'resolved', message, at: resolvedAt }] }),
     dailyBuckets: async (since) => {
       const m = new Map();
@@ -32,7 +36,7 @@ const memoryStore = () => {
 };
 
 /** A service whose check result we control, and a clock that moves 1 minute per round. */
-const setup = () => {
+const setup = ({ onIncident } = {}) => {
   const state = { up: true };
   let t = Date.parse('2026-12-16T10:00:00Z');
   const services = [
@@ -41,7 +45,7 @@ const setup = () => {
   ];
   const store = memoryStore();
   const now = () => new Date(t);
-  const inner = createMonitor({ services, store, now });
+  const inner = createMonitor({ services, store, now, onIncident });
   // One round per minute.
   const monitor = { runOnce: () => { t += 60000; return inner.runOnce(); } };
   return { state, store, monitor, services, now };
@@ -75,6 +79,32 @@ describe('status monitor', () => {
     expect(inc.updates[1].message).toMatch(/about 3 min/); // opened in round 3, resolved in round 6
   });
 
+  it('calls the alert hook once when an incident opens and once when it resolves', async () => {
+    const calls = [];
+    const { state, monitor } = setup({ onIncident: async (type, inc) => calls.push([type, inc.service, inc.status]) });
+    state.up = false;
+    await monitor.runOnce();
+    await monitor.runOnce();
+    await monitor.runOnce();
+    state.up = true;
+    await monitor.runOnce();
+    await monitor.runOnce();
+    expect(calls).toEqual([
+      ['opened', 'website', 'investigating'],
+      ['resolved', 'website', 'resolved'],
+    ]);
+  });
+
+  it('keeps checking when sending an alert fails', async () => {
+    const { state, store, monitor } = setup({ onIncident: async () => { throw new Error('webhook down'); } });
+    state.up = false;
+    await monitor.runOnce();
+    await monitor.runOnce();
+    await monitor.runOnce();
+    expect(store.incidents).toHaveLength(1);
+    expect(store.checks).toHaveLength(6);
+  });
+
   it('keeps going for other services when storing one result fails', async () => {
     const { store, monitor } = setup();
     const save = store.saveCheck;
@@ -102,7 +132,7 @@ describe('status report', () => {
     expect(web.days.filter((d) => d.pct === null)).toHaveLength(89);
     expect(report.services.find((s) => s.key === 'database').uptimePct).toBe(100);
     expect(report.incidents).toHaveLength(1);
-    expect(report.incidents[0]).toMatchObject({ status: 'investigating', durationText: null });
+    expect(report.incidents[0]).toMatchObject({ status: 'investigating', durationText: null, teamAlertedAt: null });
     expect(report.measuredSince).toEqual(new Date('2026-12-16T10:01:00Z'));
   });
 
