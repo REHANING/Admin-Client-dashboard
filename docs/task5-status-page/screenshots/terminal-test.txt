@@ -1,0 +1,42 @@
+
+> test
+> npm --prefix frontend test && npm --prefix backend test
+
+
+> pkhosting-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/frontend
+
+ ✓ src/utils/overview.test.js (11 tests) 64ms
+ ✓ src/utils/status.test.js (7 tests) 79ms
+ ✓ src/test/ciWorkflow.test.js (7 tests) 18ms
+ ✓ src/pages/dashboard/OverviewPage.test.jsx (1 test) 313ms
+   ✓ OverviewPage > shows active services, upcoming renewals and open tickets with matching counts 309ms
+ ✓ src/pages/StatusPage.test.jsx (3 tests) 527ms
+   ✓ StatusPage > shows overall state, each service with 90 day bars, and the incident history 342ms
+ ✓ src/components/dashboard/overview/OverviewPanels.test.jsx (6 tests) 399ms
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  15:08:58
+   Duration  6.01s (transform 819ms, setup 6.04s, collect 2.60s, tests 1.40s, environment 14.09s, prepare 2.02s)
+
+
+> pkhosting-backend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/backend
+
+ ✓ status/statusLogic.test.mjs (11 tests) 20ms
+ ✓ status/monitor.test.mjs (5 tests) 26ms
+ ✓ status/checks.test.mjs (6 tests) 347ms
+   ✓ httpCheck > fails with "timed out" when the answer is too slow 307ms
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  15:09:06
+   Duration  1.88s (transform 161ms, setup 0ms, collect 957ms, tests 393ms, environment 1ms, prepare 685ms)
+
