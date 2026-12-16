@@ -104,6 +104,7 @@ export default function Footer() {
               <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
               <Link to="/cookie-policy" className="hover:text-white">Cookie Policy</Link>
               <Link to="/terms" className="hover:text-white">Terms of Service</Link>
+              <Link to="/status" className="hover:text-white">System Status</Link>
               <button type="button" onClick={openPreferences} className="hover:text-white">Cookie settings</button>
             </nav>
             <p className="text-xs">{asString(config.footerText, `© ${new Date().getFullYear()} PKHosting. All rights reserved.`)}</p>

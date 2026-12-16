@@ -10,7 +10,8 @@
     "seed": "node seed/seedData.js",
     "seed:destroy": "node seed/seedData.js --destroy",
     "demo:site": "node staging/docker/demoSite.js",
-    "test:staging:docker": "node staging/tests/docker-lifecycle.e2e.js"
+    "test:staging:docker": "node staging/tests/docker-lifecycle.e2e.js",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -28,6 +29,7 @@
     "morgan": "^1.10.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.7",
+    "vitest": "^2.1.9"
   }
 }

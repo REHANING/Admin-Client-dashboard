@@ -15,6 +15,8 @@ router.get('/plans', pricingCache, ctrl.getPlans);
 router.get('/plans/:slug', pricingCache, ctrl.getPlanBySlug);
 router.get('/domains', pricingCache, ctrl.getDomainExtensions);
 router.get('/site-config', pricingCache, ctrl.getSiteConfig);
+// Status page: stored checks and incidents (inherits no-store, always fresh).
+router.get('/status', require('../status').getStatus);
 // Live availability must never be cached (inherits no-store).
 router.get('/domains/check', domainCheckRules, validate, ctrl.checkDomain);
 

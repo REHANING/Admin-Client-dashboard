@@ -2,6 +2,7 @@ const { port, nodeEnv } = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
 const { recoverInterruptedOperations } = require('./utils/stagingEngine');
 const app = require('./app');
+const { startStatusMonitor, stopStatusMonitor } = require('./status');
 
 let server;
 
@@ -19,6 +20,7 @@ const start = async () => {
 
     server = app.listen(port, () => {
       console.log(`✔ PKHosting API running in ${nodeEnv} mode on http://localhost:${port}`);
+      startStatusMonitor();
     });
   } catch (err) {
     console.error('✖ Failed to start server:', err.message);
@@ -29,6 +31,7 @@ const start = async () => {
 const shutdown = (signal) => {
   console.log(`\n${signal} received. Shutting down gracefully...`);
   const forceExit = setTimeout(() => process.exit(1), 10000).unref();
+  stopStatusMonitor();
   const close = server ? new Promise((resolve) => server.close(resolve)) : Promise.resolve();
   close
     .then(disconnectDB)

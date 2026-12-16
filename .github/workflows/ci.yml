@@ -1,5 +1,5 @@
 # CI/CD for the PKHosting LOCAL DEMO REPLICA (not the live pkhosting.com site).
-# Every push and pull request runs lint, type checks, unit tests and a production build.
+# Every push and pull request runs lint, type checks, unit tests (frontend and backend) and a production build.
 # The "preview" job builds a preview of the branch and attaches it to the run as a
 # downloadable artifact. The demo is never deployed, so there is no hosted preview URL.
 name: CI
@@ -52,9 +52,31 @@ jobs:
       - name: Build
         run: npm run build
 
+  backend:
+    name: Backend unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
   preview:
     name: Preview build
-    needs: checks
+    needs: [checks, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

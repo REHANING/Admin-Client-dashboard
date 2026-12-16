@@ -8,4 +8,6 @@ module.exports = {
   SiteConfig: require('./SiteConfig'),
   ConsentLog: require('./ConsentLog'),
   Ticket: require('./Ticket'),
+  StatusCheck: require('./StatusCheck'),
+  Incident: require('./Incident'),
 };

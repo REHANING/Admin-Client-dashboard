@@ -12,6 +12,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/legal/PrivacyPolicyPage'));
 const CookiePolicyPage = lazy(() => import('./pages/legal/CookiePolicyPage'));
 const TermsPage = lazy(() => import('./pages/legal/TermsPage'));
+const StatusPage = lazy(() => import('./pages/StatusPage'));
 const PrivacyDataPage = lazy(() => import('./pages/dashboard/PrivacyDataPage'));
 // Admin CMS (Phase 4)
 const AdminLayout = lazy(() => import('./components/admin/layout/AdminLayout'));
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="cookie-policy" element={<CookiePolicyPage />} />
           <Route path="terms" element={<TermsPage />} />
+          <Route path="status" element={<StatusPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

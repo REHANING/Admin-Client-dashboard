@@ -5,7 +5,7 @@
   "scripts": {
     "lint": "npm --prefix frontend run lint",
     "typecheck": "npm --prefix frontend run typecheck",
-    "test": "npm --prefix frontend test",
+    "test": "npm --prefix frontend test && npm --prefix backend test",
     "build": "npm --prefix frontend run build"
   }
 }

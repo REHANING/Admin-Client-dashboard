@@ -20,6 +20,7 @@ export const publicApi = {
   getDomainExtensions: (opts) => unwrap(axiosClient.get('/public/domains', catalogOpts(opts))),
   getSiteConfig: (opts) => unwrap(axiosClient.get('/public/site-config', catalogOpts(opts))),
   checkDomain: (domain) => unwrap(axiosClient.get('/public/domains/check', { params: { domain } })),
+  getStatus: () => unwrap(axiosClient.get('/public/status')),
 };
 
 export const authApi = {
