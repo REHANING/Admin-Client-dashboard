@@ -1,0 +1,10 @@
+GET https://www.pkhosting.com/ -> 200
+CSP connect-src allows Sentry (*.sentry.io): no
+CSP report-uri / report-to: not set
+HTML mentions Sentry: no
+JavaScript files checked: 18, mentioning Sentry: 0
+GET https://www.pkhosting.com/status/ -> 200
+CSP connect-src allows Sentry (*.sentry.io): no
+CSP report-uri / report-to: not set
+HTML mentions Sentry: no
+JavaScript files checked: 19, mentioning Sentry: 0

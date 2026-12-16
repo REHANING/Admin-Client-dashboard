@@ -1,0 +1,22 @@
+
+> pkhosting-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/frontend
+
+ ✓ src/utils/overview.test.js (11 tests) 66ms
+ ✓ src/utils/status.test.js (7 tests) 74ms
+ ✓ src/test/ciWorkflow.test.js (7 tests) 18ms
+ ✓ src/pages/dashboard/OverviewPage.test.jsx (1 test) 322ms
+   ✓ OverviewPage > shows active services, upcoming renewals and open tickets with matching counts 319ms
+ ✓ src/components/dashboard/overview/OverviewPanels.test.jsx (6 tests) 387ms
+ ✓ src/pages/StatusPage.test.jsx (3 tests) 514ms
+   ✓ StatusPage > shows overall state, each service with 90 day bars, and the incident history 335ms
+ ✓ src/monitoring/monitoring.test.jsx (6 tests) 414ms
+
+ Test Files  7 passed (7)
+      Tests  41 passed (41)
+   Start at  15:57:22
+   Duration  6.92s (transform 1.31s, setup 6.61s, collect 3.80s, tests 1.80s, environment 18.83s, prepare 2.62s)
+
