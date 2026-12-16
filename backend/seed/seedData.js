@@ -14,6 +14,7 @@ const {
   DeploymentLog,
   SiteConfig,
   ConsentLog,
+  Ticket,
 } = require('../models');
 const { PIPELINES } = require('../utils/stagingEngine');
 const data = require('./data');
@@ -82,7 +83,7 @@ const buildLog = (env, action, startedAt, { failAtStep, failMessage, options = {
 
 const wipe = async () => {
   await Promise.all(
-    [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog].map((M) =>
+    [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog, Ticket].map((M) =>
       M.deleteMany({})
     )
   );
@@ -140,7 +141,30 @@ const seed = async () => {
     startedAt: daysAgo(60),
     expiresAt: daysFromNow(670),
   });
-  console.log(`✔ Demo subscriptions: ${domainName} (Business Hosting + .pk domain)`);
+  // A second domain close to its renewal date, so the overview's "Upcoming renewals" has something to show.
+  const com = extensions.find((e) => e.tld === '.com');
+  await Subscription.create({
+    userId: demoUser._id,
+    type: 'domain',
+    domainExtensionId: com._id,
+    planSnapshot: { name: '.com Domain Registration', category: 'domain' },
+    domainName: 'demo-store.com',
+    billingCycle: 'yearly',
+    pricePaidPKR: com.renewPricePKR || com.registerPricePKR,
+    status: 'active',
+    autoRenew: false,
+    startedAt: daysAgo(347),
+    expiresAt: daysFromNow(18),
+  });
+  console.log(`✔ Demo subscriptions: ${domainName} (Business Hosting + .pk domain), demo-store.com (.com, renews in 18 days)`);
+
+  // Support tickets: WRITTEN FOR THE DEMO, NOT REAL. The demo has no helpdesk; these only fill the overview widget.
+  await Ticket.create([
+    { userId: demoUser._id, number: 'DEMO-1003', subject: 'Demo ticket: SSL not showing on www subdomain', department: 'technical', priority: 'high', status: 'answered', lastReplyBy: 'staff', lastReplyAt: daysAgo(0.2), isDemo: true },
+    { userId: demoUser._id, number: 'DEMO-1002', subject: 'Demo ticket: Question about upgrading to VPS', department: 'sales', priority: 'normal', status: 'open', lastReplyBy: 'client', lastReplyAt: daysAgo(1), isDemo: true },
+    { userId: demoUser._id, number: 'DEMO-1001', subject: 'Demo ticket: Invoice copy for last payment', department: 'billing', priority: 'low', status: 'closed', lastReplyBy: 'staff', lastReplyAt: daysAgo(9), isDemo: true },
+  ]);
+  console.log('✔ 3 demo support tickets (written for the demo, not real)');
 
   // Ready staging environment
   const staging = await StagingEnvironment.create({
@@ -181,7 +205,7 @@ const run = async () => {
   try {
     await connectDB();
     await Promise.all(
-      [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog].map((M) =>
+      [User, HostingPlan, DomainExtension, Subscription, StagingEnvironment, DeploymentLog, SiteConfig, ConsentLog, Ticket].map((M) =>
         M.syncIndexes()
       )
     );

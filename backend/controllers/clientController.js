@@ -5,6 +5,7 @@ const {
   Subscription,
   StagingEnvironment,
   DeploymentLog,
+  Ticket,
 } = require('../models');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
@@ -62,10 +63,11 @@ const getDashboard = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const soon = new Date(Date.now() + 30 * DAY);
 
-  const [subs, stagingCount, recentDeployments] = await Promise.all([
+  const [subs, stagingCount, recentDeployments, openTickets] = await Promise.all([
     Subscription.find({ userId }).populate('planId', 'name slug category').sort({ createdAt: -1 }),
     StagingEnvironment.countDocuments({ userId }),
     DeploymentLog.find({ userId }).select('-logs').sort({ createdAt: -1 }).limit(5).lean(),
+    Ticket.find({ userId, status: { $ne: 'closed' } }).sort({ lastReplyAt: -1 }).limit(20).lean(),
   ]);
 
   const stats = {
@@ -74,10 +76,11 @@ const getDashboard = asyncHandler(async (req, res) => {
     suspended: subs.filter((s) => s.status === 'suspended').length,
     expiringSoon: subs.filter((s) => s.status === 'active' && s.expiresAt <= soon).length,
     stagingEnvironments: stagingCount,
+    openTickets: openTickets.length,
   };
 
   return sendSuccess(res, {
-    data: { stats, subscriptions: await withStaging(subs), recentDeployments },
+    data: { stats, subscriptions: await withStaging(subs), recentDeployments, openTickets },
   });
 });
 

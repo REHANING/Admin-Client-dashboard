@@ -1,20 +1,29 @@
 import { Link } from 'react-router-dom';
-import { Server, Globe, GitBranch, ShieldCheck, Plus, AlertCircle, ArrowRight, RefreshCw } from 'lucide-react';
+import { useMemo } from 'react';
+import { Server, Globe, ShieldCheck, Plus, AlertCircle, ArrowRight, RefreshCw, Layers, CalendarClock, LifeBuoy } from 'lucide-react';
 import PageHeader from '../../components/dashboard/ui/PageHeader';
 import KpiCard from '../../components/dashboard/ui/KpiCard';
 import EmptyState from '../../components/dashboard/ui/EmptyState';
 import StatusBadge from '../../components/dashboard/ui/StatusBadge';
 import SubscriptionCard from '../../components/dashboard/overview/SubscriptionCard';
+import ActiveServicesPanel from '../../components/dashboard/overview/ActiveServicesPanel';
+import UpcomingRenewalsPanel from '../../components/dashboard/overview/UpcomingRenewalsPanel';
+import OpenTicketsPanel from '../../components/dashboard/overview/OpenTicketsPanel';
 import { useDashboard } from '../../context/DashboardContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatDate } from '../../utils/format';
+import { getActiveServices, getUpcomingRenewals, getOpenTickets, RENEWAL_WINDOW_DAYS } from '../../utils/overview';
 
 export default function OverviewPage() {
   const { user } = useAuth();
-  const { hosting, domains, stats, loading, error, refresh } = useDashboard();
+  const { subscriptions, openTickets, hosting, domains, loading, error, refresh } = useDashboard();
 
-  const activeHosting = hosting.filter((s) => s.status === 'active');
   const sslCount = hosting.filter((s) => s.sslActive).length;
+  const services = useMemo(() => getActiveServices(subscriptions), [subscriptions]);
+  const renewals = useMemo(() => getUpcomingRenewals(subscriptions), [subscriptions]);
+  const tickets = useMemo(() => getOpenTickets(openTickets), [openTickets]);
+  const needsReply = tickets.filter((t) => t.needsYourReply).length;
+  const manualRenewals = renewals.filter((r) => !r.autoRenew).length;
 
   return (
     <div className="space-y-8">
@@ -36,10 +45,20 @@ export default function OverviewPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard icon={Server} label="Active Hosting Plans" value={activeHosting.length} hint={`${hosting.length} total`} loading={loading} />
-        <KpiCard icon={Globe} label="Registered Domains" value={domains.filter((d) => d.status === 'active').length} tone="electric" loading={loading} />
-        <KpiCard icon={GitBranch} label="Active Staging Environments" value={stats?.stagingEnvironments ?? 0} tone="violet" loading={loading} />
-        <KpiCard icon={ShieldCheck} label="SSL Protected Sites" value={`${sslCount}/${hosting.length}`} tone="amber" loading={loading} />
+        <KpiCard icon={Layers} label="Active services" value={services.length} hint={`${services.filter((s) => s.type === 'hosting').length} hosting · ${services.filter((s) => s.type === 'domain').length} domains`} loading={loading} />
+        <KpiCard icon={CalendarClock} label="Upcoming renewals" value={renewals.length} hint={manualRenewals ? `${manualRenewals} need manual renewal` : `in the next ${RENEWAL_WINDOW_DAYS} days`} tone="amber" loading={loading} />
+        <KpiCard icon={LifeBuoy} label="Open tickets" value={tickets.length} hint={needsReply ? `${needsReply} waiting for your reply` : 'none waiting for you'} tone="violet" loading={loading} />
+        <KpiCard icon={ShieldCheck} label="SSL Protected Sites" value={`${sslCount}/${hosting.length}`} tone="electric" loading={loading} />
+      </div>
+
+      <p className="-mt-4 text-xs text-slate-500" data-testid="demo-data-note">
+        Local demo replica: the services, renewals and tickets here come from demo seed data, written for the demo, not real customer data.
+      </p>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <ActiveServicesPanel services={services} loading={loading} />
+        <UpcomingRenewalsPanel renewals={renewals} loading={loading} />
+        <OpenTicketsPanel tickets={tickets} loading={loading} />
       </div>
 
       <section>

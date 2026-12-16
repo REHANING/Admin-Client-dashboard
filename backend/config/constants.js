@@ -24,6 +24,11 @@ module.exports = Object.freeze({
   DEFAULT_PHP_VERSION: '8.2',
   DEFAULT_NODE_VERSION: '20',
 
+  /** Demo support tickets (the demo has no real helpdesk). */
+  TICKET_STATUS: ['open', 'answered', 'closed'],
+  TICKET_PRIORITY: ['low', 'normal', 'high'],
+  TICKET_DEPARTMENTS: ['technical', 'billing', 'sales'],
+
   CONFIG_TYPES: ['string', 'text', 'boolean', 'number', 'json', 'url', 'email', 'phone'],
 
   /** -1 is used in numeric spec fields to represent "Unlimited". */

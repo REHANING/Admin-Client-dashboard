@@ -7,4 +7,5 @@ module.exports = {
   DeploymentLog: require('./DeploymentLog'),
   SiteConfig: require('./SiteConfig'),
   ConsentLog: require('./ConsentLog'),
+  Ticket: require('./Ticket'),
 };

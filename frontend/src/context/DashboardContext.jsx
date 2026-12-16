@@ -10,13 +10,13 @@ const DashboardContext = createContext(null);
  * local updates.
  */
 export function DashboardProvider({ children }) {
-  const [state, setState] = useState({ subscriptions: [], stats: null, loading: true, error: '' });
+  const [state, setState] = useState({ subscriptions: [], openTickets: [], stats: null, loading: true, error: '' });
 
   const refresh = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setState((s) => ({ ...s, loading: s.subscriptions.length === 0 }));
     try {
       const data = await clientApi.getDashboard();
-      setState({ subscriptions: data.subscriptions || [], stats: data.stats || null, loading: false, error: '' });
+      setState({ subscriptions: data.subscriptions || [], openTickets: data.openTickets || [], stats: data.stats || null, loading: false, error: '' });
     } catch (err) {
       setState((s) => ({ ...s, loading: false, error: getErrorMessage(err) }));
     }

@@ -1,0 +1,10 @@
+{
+  "name": "pkhosting-demo",
+  "private": true,
+  "description": "Local demo replica of pkhosting.com (not the live site). Root scripts run the frontend checks.",
+  "scripts": {
+    "lint": "npm --prefix frontend run lint",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix frontend test"
+  }
+}
