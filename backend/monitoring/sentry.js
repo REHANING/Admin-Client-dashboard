@@ -33,6 +33,9 @@ const initSentry = () => {
     dataCollection: NO_PERSONAL_DATA,
     tracesSampleRate: 0,
     beforeSend: scrubEvent,
+    // Sentry's Express integration would capture route errors itself, before our error handler, and then
+    // drop our report (with its route tag) as a duplicate. Our error handler is the one place that reports.
+    integrations: [Sentry.expressIntegration({ shouldHandleError: false })],
   });
   enabled = true;
   console.log('✔ Sentry error monitoring on');

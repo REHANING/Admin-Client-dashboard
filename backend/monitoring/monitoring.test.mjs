@@ -114,6 +114,15 @@ describe('uptime alerts', () => {
 });
 
 describe('parseEnvelope (mock Sentry receiver)', () => {
+  it('uses the message, not "undefined", when a message event carries an exception entry without a type', () => {
+    const env = [
+      JSON.stringify({ event_id: 'ghi' }),
+      JSON.stringify({ type: 'event' }),
+      JSON.stringify({ event_id: 'ghi', level: 'error', message: 'Uptime: Website: not responding', exception: { values: [{ value: 'Uptime: Website: not responding' }] } }),
+    ].join('\n');
+    expect(parseEnvelope(env)[0].title).toBe('Uptime: Website: not responding');
+  });
+
   it('reads error and message events from a Sentry envelope and skips other items', () => {
     const env = [
       JSON.stringify({ event_id: 'abc', sent_at: '2026-12-16T10:00:00Z' }),

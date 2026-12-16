@@ -39,7 +39,10 @@ const parseEnvelope = (text) => {
       eventId: e.event_id,
       level: e.level || (ex ? 'error' : 'info'),
       platform: e.platform,
-      title: ex ? `${ex.type}: ${ex.value}` : e.message?.formatted || e.message || e.logentry?.message || '(no message)',
+      // captureMessage events can carry an exception entry with no type (only a stack), so fall back to the message.
+      title: ex?.type
+        ? `${ex.type}: ${ex.value}`
+        : e.message?.formatted || e.message || e.logentry?.message || ex?.value || '(no message)',
       environment: e.environment,
       release: e.release || null,
       tags: e.tags || {},
