@@ -1,5 +1,5 @@
 {
-  "$comment": "Performance budget for the local demo. Baseline measured on 17 Dec 2026 (bundle: gzip of the build; Lighthouse: median of 3 mobile runs), plus a small margin so a real regression fails CI. The demo server does not compress, so maxScriptKB is uncompressed script bytes. Lower these numbers when the demo gets faster; raise them only on purpose, in a reviewed commit.",
+  "$comment": "Performance budget for the local demo. Baseline measured on 17 Dec 2026 (bundle: gzip of the build; Lighthouse: median of 3 mobile runs), plus a small margin so a real regression fails CI. CLS is set from the GitHub runner, where the homepage measured 0.29-0.38 (0.18-0.24 locally). The demo server does not compress, so maxScriptKB is uncompressed script bytes. Lower these numbers when the demo gets faster; raise them only on purpose, in a reviewed commit.",
   "bundle": {
     "initialJsGzipKB": 115,
     "totalJsGzipKB": 215,
@@ -18,7 +18,7 @@
     "maxMetrics": {
       "largest-contentful-paint": 5000,
       "total-blocking-time": 400,
-      "cumulative-layout-shift": 0.3
+      "cumulative-layout-shift": 0.45
     },
     "maxScriptKB": 380
   }
