@@ -1,0 +1,22 @@
+
+✓ task6-performance-budget CI · 49989861228
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ Lighthouse budget in 1m43s (ID 154090624070)
+✓ Lint, type check, unit tests, build in 40s (ID 154090624405)
+✓ Backend unit tests in 10s (ID 154090624580)
+✓ End-to-end tests (Playwright) in 1m42s (ID 154090624634)
+✓ Preview build in 27s (ID 154091507179)
+
+ANNOTATIONS
+! The 'categories' conditional could make the dependencies of useMemo Hook (at line 101) change on every render. To fix this, wrap the initialization of 'categories' in its own useMemo() Hook
+Lint, type check, unit tests, build: frontend/src/context/ConsentContext.jsx#47
+
+
+ARTIFACTS
+preview-run-8
+lighthouse-run-8
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/REHANING/Admin-Client-dashboard/actions/runs/49989861228

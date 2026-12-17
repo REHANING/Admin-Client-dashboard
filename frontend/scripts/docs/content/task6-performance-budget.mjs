@@ -30,8 +30,9 @@ export default {
         'Both run in GitHub Actions and fail the build when a number is worse than the budget.',
       ]],
       ['Proof that it fails', 'Two deliberate regressions: about 80 KB of extra JavaScript failed the bundle check (170 KB vs budget 115 KB); a 600 ms main-thread block failed the Lighthouse check (Performance 0.59 vs 0.75, TBT 2,575 ms vs 400 ms). The code is put back after each.'],
+      ['On GitHub', 'The first push failed the new Lighthouse job for real (homepage CLS 0.38 on GitHub vs limit 0.3) and the preview build was skipped. I set the CLS limit from the GitHub numbers; the next run passed all 5 jobs (runs 49989439347 and 49989861228).'],
       ['Checks', [{ code: 'npm run lint' }, ': 0 errors · ', { code: 'npm run typecheck' }, ': pass · ', { code: 'npm test' }, ': 51 + 35 · ', { code: 'npm run build' }, ': pass · ', { code: 'perf:bundle' }, ' and ', { code: 'perf:lighthouse' }, ': pass']],
-      ['Branch / commits', [{ code: 'task6-performance-budget' }, ' · code commit ', { code: '8c76ae8' }, ' · documentation in a separate commit']],
+      ['Branch / commits', [{ code: 'task6-performance-budget' }, ' (pushed) · code commits ', { code: '8c76ae8' }, ', ', { code: '71733b4' }, ' · documentation in separate commits']],
     ],
   },
 
@@ -52,13 +53,12 @@ export default {
 
     {
       heading: 'What the live site shows',
-      newPage: true,
       blocks: [
         { p: 'Lighthouse run on the pkhosting.com homepage by me on 17 Dec 2026, 10:41 PKT, in a private Microsoft Edge window, mode Navigation, device Mobile (Lighthouse 13.6, simulated slow 4G). My bookmarks bar and profile picture are covered.' },
-        { img: `${LIVE}/lh-01-scores.png`, label: 'Live site', caption: 'Scores: Performance 62, Accessibility 98, Best Practices 92, SEO 100.', maxHeightIn: 3.0 },
-        { img: `${LIVE}/lh-02-metrics.png`, label: 'Live site', caption: 'Metrics: First Contentful Paint 1.3 s, Largest Contentful Paint 2.3 s, Total Blocking Time 1,530 ms (red).', maxHeightIn: 3.0 },
-        { img: `${LIVE}/lh-03-cls-speed-index.png`, label: 'Live site', caption: 'Cumulative Layout Shift 0, Speed Index 14.2 s (red).', maxHeightIn: 3.0 },
-        { img: `${LIVE}/lh-04-diagnostics.png`, label: 'Live site', caption: 'Diagnostics: main-thread work 4.6 s, unused JavaScript (24 KiB), 16 long main-thread tasks.', maxHeightIn: 3.0 },
+        { img: `${LIVE}/lh-01-scores.png`, label: 'Live site', caption: 'Scores: Performance 62, Accessibility 98, Best Practices 92, SEO 100.', maxHeightIn: 2.4 },
+        { img: `${LIVE}/lh-02-metrics.png`, label: 'Live site', caption: 'Metrics: First Contentful Paint 1.3 s, Largest Contentful Paint 2.3 s, Total Blocking Time 1,530 ms (red).', maxHeightIn: 2.4 },
+        { img: `${LIVE}/lh-03-cls-speed-index.png`, label: 'Live site', caption: 'Cumulative Layout Shift 0, Speed Index 14.2 s (red).', maxHeightIn: 2.4 },
+        { img: `${LIVE}/lh-04-diagnostics.png`, label: 'Live site', caption: 'Diagnostics: main-thread work 4.6 s, unused JavaScript (24 KiB), 16 long main-thread tasks.', maxHeightIn: 2.4 },
         { h3: 'Numbers from the saved Lighthouse report (JSON)' },
         {
           table: {
@@ -100,8 +100,8 @@ export default {
       newPage: true,
       blocks: [
         { h3: 'One budget file' },
-        { p: [{ code: 'frontend/perf-budget.json' }, ' holds every limit. Both checks and the unit tests read it, so a limit is changed in one place, in a reviewed commit. The numbers are today\'s demo baseline plus a small margin.'] },
-        { img: `${SHOTS}/demo-05-budget-file.png`, label: 'Demo', caption: 'The budget file: bundle limits (gzip KB) and Lighthouse limits (minimum scores, maximum LCP, TBT, CLS and script size).', maxHeightIn: 3.6 },
+        { p: [{ code: 'frontend/perf-budget.json' }, ' holds every limit. Both checks and the unit tests read it, so a limit is changed in one place, in a reviewed commit. The numbers are today\'s demo baseline plus a small margin. The CLS limit (0.45) comes from the GitHub runner, where the homepage measured 0.29 to 0.38 in three runs (0.18 to 0.24 on my computer).'] },
+        { img: `${SHOTS}/demo-05-budget-file.png`, label: 'Demo', caption: 'The budget file: bundle limits (gzip KB) and Lighthouse limits (minimum scores, maximum LCP, TBT, CLS and script size).', maxHeightIn: 3.2 },
         { h3: 'Check 1: bundle size (npm run perf:bundle)' },
         { p: 'Runs after the production build. It measures the gzip size of: the JavaScript the first page loads (what index.html asks for), all JavaScript, the CSS, and the largest lazy-loaded chunk (named, so a failure says which file grew). If any is over its limit, it prints FAIL and exits with code 1, which fails the CI job.' },
         { h3: 'Check 2: Lighthouse (npm run perf:lighthouse)' },
@@ -120,9 +120,9 @@ export default {
           ],
         },
         { img: `${SHOTS}/demo-01-lighthouse-home-scores.png`, label: 'Demo', caption: 'Lighthouse CI report, demo homepage (median of 3 runs): Performance 88, Accessibility 94, Best Practices 92, SEO 92.', maxHeightIn: 1.0 },
-        { img: `${SHOTS}/demo-02-lighthouse-home-metrics.png`, label: 'Demo', caption: 'Demo homepage metrics: FCP 1.2 s, LCP 1.2 s, TBT 150 ms, CLS 0.214, Speed Index 1.4 s. The cookie banner is visible because Lighthouse is a first-time visitor.', maxHeightIn: 4.6 },
+        { img: `${SHOTS}/demo-02-lighthouse-home-metrics.png`, label: 'Demo', caption: 'Demo homepage metrics: FCP 1.2 s, LCP 1.2 s, TBT 150 ms, CLS 0.214, Speed Index 1.4 s. The cookie banner is visible because Lighthouse is a first-time visitor.', maxHeightIn: 3.2 },
         { img: `${SHOTS}/demo-03-lighthouse-login-scores.png`, label: 'Demo', caption: 'Demo /login (median of 3 runs): Performance 84, Accessibility 95, Best Practices 92, SEO 92.', maxHeightIn: 1.0 },
-        { img: `${SHOTS}/demo-04-lighthouse-login-metrics.png`, label: 'Demo', caption: 'Demo /login metrics: LCP 4.4 s is the weakest number in the demo; the budget stops it getting worse.', maxHeightIn: 4.6 },
+        { img: `${SHOTS}/demo-04-lighthouse-login-metrics.png`, label: 'Demo', caption: 'Demo /login metrics: LCP 4.4 s is the weakest number in the demo; the budget stops it getting worse.', maxHeightIn: 3.2 },
         { h3: 'The demo\'s own weak spots (found, not fixed)' },
         { p: 'The task is the budget, not speeding up the demo, so these are recorded and held at today\'s level: homepage CLS 0.21 (content moves while loading), /login LCP 4.4 s, homepage Accessibility 94.' },
       ],
@@ -130,7 +130,6 @@ export default {
 
     {
       heading: 'What should change on the live site (recommendation)',
-      newPage: true,
       blocks: [
         { note: 'This is a recommendation only. Nothing has been changed on the live site.' },
         {
@@ -152,13 +151,16 @@ export default {
       blocks: [
         { img: `${SHOTS}/terminal-perf-bundle.png`, label: 'Output', caption: 'npm run perf:bundle on the current demo: all four sizes within budget (initial JS 109.3 of 115 KB).', maxHeightIn: 2.2 },
         { img: `${SHOTS}/terminal-mutation-bundle.png`, label: 'Output', caption: 'Deliberate regression 1 (frontend/scripts/perf/mutation-check.mjs bundle): about 80 KB of extra JavaScript; the bundle check fails with exit code 1. The code is restored afterwards.', maxHeightIn: 2.2 },
-        { img: `${SHOTS}/terminal-perf-lighthouse.png`, label: 'Output', caption: 'npm run perf:lighthouse on the current demo: 6 Lighthouse runs, all assertions pass.', maxHeightIn: 4.4 },
-        { img: `${SHOTS}/terminal-mutation-lighthouse.png`, label: 'Output', caption: 'Deliberate regression 2 (mutation-check.mjs lighthouse): the page blocks the main thread for 600 ms at start; Performance and TBT fail on both pages, and LCP fails on /login. The code is restored afterwards.', maxHeightIn: 4.4 },
-        { img: `${SHOTS}/terminal-test-frontend.png`, label: 'Output', caption: 'Frontend unit tests: 51 of 51, including 8 new tests of the budget logic and a test of the new CI job.', maxHeightIn: 3.0 },
-        { img: `${SHOTS}/terminal-test-backend.png`, label: 'Output', caption: 'Backend unit tests: 35 of 35.', maxHeightIn: 3.0 },
+        { img: `${SHOTS}/terminal-perf-lighthouse.png`, label: 'Output', caption: 'npm run perf:lighthouse on the current demo: 6 Lighthouse runs, all assertions pass.', maxHeightIn: 3.4 },
+        { img: `${SHOTS}/terminal-mutation-lighthouse.png`, label: 'Output', caption: 'Deliberate regression 2 (mutation-check.mjs lighthouse): the page blocks the main thread for 600 ms at start; Performance and TBT fail on both pages, and LCP fails on /login. The code is restored afterwards.', maxHeightIn: 3.4 },
+        { img: `${SHOTS}/terminal-gh-run-fail.png`, label: 'GitHub', caption: 'GitHub Actions run 49989439347 (first push of this branch): the Lighthouse budget job failed, so the preview build was skipped.', maxHeightIn: 3.2 },
+        { img: `${SHOTS}/terminal-gh-run-fail-log.png`, label: 'GitHub', caption: 'Why it failed on GitHub: homepage CLS 0.378, limit 0.3. Layout shift varies more on the GitHub machine than on mine.', maxHeightIn: 2.6 },
+        { img: `${SHOTS}/terminal-gh-run-pass.png`, label: 'GitHub', caption: 'Run 49989861228, after the CLS limit was set from the GitHub numbers: all 5 jobs pass, and the Lighthouse reports are kept as an artifact (lighthouse-run-8).', maxHeightIn: 3.2 },
+        { img: `${SHOTS}/terminal-test-frontend.png`, label: 'Output', caption: 'Frontend unit tests: 51 of 51, including 8 new tests of the budget logic and a test of the new CI job.', maxHeightIn: 2.4 },
+        { img: `${SHOTS}/terminal-test-backend.png`, label: 'Output', caption: 'Backend unit tests: 35 of 35.', maxHeightIn: 2.4 },
         { img: `${SHOTS}/terminal-lint.png`, label: 'Output', caption: 'npm run lint: 0 errors (2 warnings in older files this task did not change).', maxHeightIn: 2.0 },
         { img: `${SHOTS}/terminal-typecheck.png`, label: 'Output', caption: 'npm run typecheck: passes; the new budget scripts are type-checked too.', maxHeightIn: 1.2 },
-        { img: `${SHOTS}/terminal-build.png`, label: 'Output', caption: 'npm run build: passes (output shortened).', maxHeightIn: 3.0 },
+        { img: `${SHOTS}/terminal-build.png`, label: 'Output', caption: 'npm run build: passes (output shortened).', maxHeightIn: 2.4 },
       ],
     },
 
@@ -171,7 +173,7 @@ export default {
             ['The live numbers come from one Lighthouse run in my browser. Lighthouse varies between runs and machines.'],
             ['Lighthouse is a lab test with a simulated phone and network. It does not measure real visitors; real-user data (for example Vercel Speed Insights or Chrome UX Report) would need access to the live site.'],
             ['The demo serves files without compression, so the Lighthouse script-size limit is in uncompressed bytes; the bundle check measures gzip.'],
-            ['GitHub runners are slower or faster than my computer, so the margin may need a small adjustment after the first CI runs. The new CI job is checked by a unit test of the workflow and was run locally; it runs on GitHub once this branch is pushed.'],
+            ['GitHub runners are slower or faster than my computer, so the margin may need a small adjustment after the first CI runs. The first GitHub run showed this: homepage CLS was higher there, so that limit was raised to 0.45 in a separate, visible commit. Homepage CLS is the least stable number and the demo\'s real weak spot.'],
             ['Only / and /login are measured in the demo. The client area needs a login, which these checks do not do.'],
           ],
         },
@@ -187,7 +189,9 @@ export default {
             widths: [16, 84],
             rows: [
               [{ code: '8c76ae8' }, 'task6: performance budget in CI (bundle size + Lighthouse) that fails the build on regression'],
-              ['(separate)', 'task6: documentation, screenshots and the scripts that build them'],
+              [{ code: '36eb85b' }, 'task6: documentation, screenshots and the scripts that build them'],
+              [{ code: '71733b4' }, 'task6: set the CLS limit from the GitHub runner baseline (homepage 0.29-0.38 there)'],
+              ['(separate)', 'task6: report updated with the GitHub Actions runs'],
             ],
           },
         },

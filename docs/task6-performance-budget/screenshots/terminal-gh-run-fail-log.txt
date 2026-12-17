@@ -1,0 +1,13 @@
+Run npm run perf:lighthouse
+✅  Configuration file found
+✅  Chrome installation found
+Started a web server with "node ../backend/server.js"...
+Running Lighthouse 3 time(s) on http://localhost:5090/
+Running Lighthouse 3 time(s) on http://localhost:5090/login
+Checking assertions against 2 URL(s), 6 total run(s)
+1 result(s) for http://localhost:5090/ :
+  ✘  cumulative-layout-shift failure for maxNumericValue assertion
+        expected: <=0.3
+           found: 0.3776298587824165
+Assertion failed. Exiting with status code 1.
+##[error]Process completed with exit code 1.
