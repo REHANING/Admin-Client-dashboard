@@ -1,0 +1,20 @@
+
+> pkhosting-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/frontend
+
+ ✓ src/utils/overview.test.js (11 tests) 54ms
+ ✓ src/utils/status.test.js (7 tests) 57ms
+ ✓ src/test/ciWorkflow.test.js (8 tests) 26ms
+ ✓ src/pages/dashboard/OverviewPage.test.jsx (1 test) 225ms
+ ✓ src/components/dashboard/overview/OverviewPanels.test.jsx (6 tests) 328ms
+ ✓ src/pages/StatusPage.test.jsx (3 tests) 432ms
+ ✓ src/monitoring/monitoring.test.jsx (6 tests) 265ms
+
+ Test Files  7 passed (7)
+      Tests  42 passed (42)
+   Start at  10:22:07
+   Duration  5.84s (transform 731ms, setup 6.31s, collect 2.89s, tests 1.39s, environment 14.97s, prepare 2.60s)
+

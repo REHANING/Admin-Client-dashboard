@@ -1,0 +1,30 @@
+
+> test:e2e
+> npm --prefix frontend run test:e2e
+
+
+> pkhosting-frontend@1.0.0 test:e2e
+> playwright test
+
+
+Running 15 tests using 1 worker
+
+  ok  1 e2e\checkout.e2e.js:23:3 › Checkout › domain order: search → register → pay with JazzCash → order and invoice show the same total (8.1s)
+  ok  2 e2e\checkout.e2e.js:66:3 › Checkout › hosting order: monthly plan plus a domain, paid by card; both orders add up to the checkout total (6.4s)
+  ok  3 e2e\checkout.e2e.js:109:3 › Checkout › a visitor who is not logged in keeps the order through login (4.3s)
+  ok  4 e2e\domain-search.e2e.js:10:3 › Domain search › an available .pk name is shown first with its price and a Register button (1.6s)
+  ok  5 e2e\domain-search.e2e.js:24:3 › Domain search › a taken name is marked Taken and cannot be registered (1.5s)
+  ok  6 e2e\domain-search.e2e.js:31:3 › Domain search › reserved names are taken on every extension (1.6s)
+  ok  7 e2e\domain-search.e2e.js:38:3 › Domain search › clicking an extension pill searches that extension (1.4s)
+  ok  8 e2e\domain-search.e2e.js:45:3 › Domain search › the price shown in results matches the price on the extension pill (1.5s)
+  ok  9 e2e\domain-search.e2e.js:56:3 › Domain search › invalid characters and unsupported extensions show a clear error (1.5s)
+  ok 10 e2e\renewal.e2e.js:14:3 › Renewal › a domain expiring soon is shown on the overview and in billing, with a manual-renewal warning (2.6s)
+  ok 11 e2e\renewal.e2e.js:26:3 › Renewal › turning auto-renew on is saved and removes the warning everywhere; turning it off brings it back (4.1s)
+  ok 12 e2e\signup.e2e.js:6:3 › Signup › a new visitor creates an account and lands in the client area (3.0s)
+  ok 13 e2e\signup.e2e.js:18:3 › Signup › empty form shows what is missing and creates nothing (1.2s)
+  ok 14 e2e\signup.e2e.js:29:3 › Signup › weak password, mismatched confirmation and missing consent are refused (1.5s)
+  ok 15 e2e\signup.e2e.js:44:3 › Signup › an email that already has an account is refused with a clear message (1.5s)
+
+  15 passed (51.1s)
+(node:15784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
