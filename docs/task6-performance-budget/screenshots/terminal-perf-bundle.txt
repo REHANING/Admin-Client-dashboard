@@ -1,0 +1,12 @@
+
+> pkhosting-frontend@1.0.0 perf:bundle
+> node scripts/perf/bundle-budget.mjs
+
+Bundle size budget (frontend/perf-budget.json)
+
+PASS  Initial JavaScript (gzip)                                   109.3 KB  (budget 115 KB)
+PASS  All JavaScript (gzip)                                       205.9 KB  (budget 215 KB)
+PASS  CSS (gzip)                                                   18.4 KB  (budget 20 KB)
+PASS  Largest lazy chunk (gzip): assets/StagingPage-DjzDfZE1.js     8.9 KB  (budget 15 KB)
+
+All bundle sizes are within budget.

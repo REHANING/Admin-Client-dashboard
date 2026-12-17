@@ -1,0 +1,29 @@
+
+> pkhosting-frontend@1.0.0 perf:lighthouse
+> node scripts/perf/lighthouse.mjs
+
+✅  .lighthouseci/ directory writable
+✅  Configuration file found
+✅  Chrome installation found
+⚠️   GitHub token not set
+Healthcheck passed!
+
+Started a web server with "node ../backend/server.js"...
+Running Lighthouse 3 time(s) on http://localhost:5090/
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Running Lighthouse 3 time(s) on http://localhost:5090/login
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Done running Lighthouse!
+
+
+Dumping 6 reports to disk at C:\Projects\PKHostingweb\frontend\lhci-report...
+Done writing reports to disk.
+
+Done running autorun.
+Checking assertions against 2 URL(s), 6 total run(s)
+
+All results processed!

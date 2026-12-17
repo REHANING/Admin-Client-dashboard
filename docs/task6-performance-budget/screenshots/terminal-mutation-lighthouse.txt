@@ -1,0 +1,24 @@
+Deliberate regression: the page blocks the main thread for 600 ms when it starts (src/main.jsx).
+Code restored and rebuilt.
+
+2 result(s) for http://localhost:5090/ :
+  ×  categories.performance failure for minScore assertion
+        expected: >=0.75
+           found: 0.59
+  ×  total-blocking-time failure for maxNumericValue assertion
+        expected: <=400
+           found: 2574.9999999999995
+3 result(s) for http://localhost:5090/login :
+  ×  categories.performance failure for minScore assertion
+        expected: >=0.75
+           found: 0.47
+  ×  largest-contentful-paint failure for maxNumericValue assertion
+        expected: <=5000
+           found: 6747.1062
+  ×  total-blocking-time failure for maxNumericValue assertion
+        expected: <=400
+           found: 2527
+Assertion failed. Exiting with status code 1.
+
+npm run perf:lighthouse exit code: 1
+RESULT: the budget failed the build, as it should.

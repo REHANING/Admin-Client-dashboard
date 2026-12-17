@@ -1,0 +1,36 @@
+
+> pkhosting-backend@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 C:/Projects/PKHostingweb/backend
+
+ ✓ status/statusLogic.test.mjs (11 tests) 21ms
+ ✓ status/monitor.test.mjs (7 tests) 30ms
+stdout | monitoring/sentryCapture.test.mjs
+✔ Sentry error monitoring on
+⚠ MOCK_MONITORING on: local mock Sentry receiver and alert webhook (demo only)
+
+ ✓ monitoring/sentryCapture.test.mjs (1 test) 1273ms
+ ✓ status/checks.test.mjs (6 tests) 395ms
+   ✓ httpCheck > fails with "timed out" when the answer is too slow 321ms
+ ✓ monitoring/monitoring.test.mjs (10 tests) 19ms
+
+ Test Files  5 passed (5)
+      Tests  35 passed (35)
+   Start at  11:03:57
+   Duration  2.40s (transform 216ms, setup 0ms, collect 2.87s, tests 1.74s, environment 2ms, prepare 1.42s)
+
+stderr | monitoring/sentryCapture.test.mjs > server error → Sentry (real SDK) → mock receiver > captures a 500 with its route, counts it for the status page, and sends no personal data
+✖ [GET /api/demo/server-error?email=ali@example.pk] Error: Demo: deliberate server error to test error monitoring
+    at C:\Projects\PKHostingweb\backend\monitoring\mockMonitoring.js:73:11
+    at Layer.__apm$wrapped (C:\Projects\PKHostingweb\backend\node_modules\express\lib\router\layer.js:49:9)
+    at __apm$traced (C:\Projects\PKHostingweb\backend\node_modules\express\lib\router\layer.js:54:26)
+    at C:\Projects\PKHostingweb\backend\node_modules\express\lib\router\layer.js:81:14
+    at run (node:diagnostics_channel:162:14)
+    at AsyncLocalStorage.run (node:internal/async_local_storage/async_hooks:80:14)
+    at node:diagnostics_channel:94:18
+    at Channel.runStores (node:diagnostics_channel:171:12)
+    at Layer.handle [as handle_request] (C:\Projects\PKHostingweb\backend\node_modules\express\lib\router\layer.js:79:33)
+    at next (C:\Projects\PKHostingweb\backend\node_modules\express\lib\router\route.js:149:13)
+
