@@ -38,7 +38,7 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
   });
 
   it('every npm script the frontend jobs call exists in frontend/package.json', () => {
-    const used = [workflow.jobs.checks, workflow.jobs.preview]
+    const used = [workflow.jobs.checks, workflow.jobs.e2e, workflow.jobs.preview]
       .flatMap(runSteps)
       .flatMap((cmd) => [...cmd.matchAll(/npm (?:--prefix frontend )?run ([\w:-]+)/g)].map((m) => m[1]));
     expect(used.length).toBeGreaterThan(0);
@@ -53,9 +53,18 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
     }
   });
 
-  it('preview job waits for both test jobs and uploads the built site as an artifact', () => {
+  it('e2e job runs Playwright against a throwaway MongoDB test database', () => {
+    const e2e = workflow.jobs.e2e;
+    expect(e2e.services.mongo.image).toMatch(/^mongo:/);
+    expect(e2e.env.E2E_MONGO_URI).toMatch(/\/[^/]*e2e[^/]*$/); // playwright.config.js refuses other databases
+    expect(runSteps(e2e)).toEqual(['npm ci && npm --prefix ../backend ci', 'npx playwright install --with-deps chromium', 'npm run test:e2e']);
+    const upload = e2e.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/upload-artifact'));
+    expect(upload.if).toBe('failure()');
+  });
+
+  it('preview job waits for all test jobs and uploads the built site as an artifact', () => {
     const preview = workflow.jobs.preview;
-    expect(preview.needs).toEqual(['checks', 'backend']);
+    expect(preview.needs).toEqual(['checks', 'backend', 'e2e']);
     const upload = preview.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/upload-artifact'));
     expect(upload.with).toMatchObject({ path: 'frontend/dist', 'if-no-files-found': 'error' });
     expect(upload.with.name).not.toMatch(/ref_name/); // branch names can contain "/", which artifact names cannot
