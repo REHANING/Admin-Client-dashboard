@@ -1,5 +1,6 @@
 # CI/CD for the PKHosting LOCAL DEMO REPLICA (not the live pkhosting.com site).
-# Every push and pull request runs lint, type checks, unit tests (frontend and backend) and a production build.
+# Every push and pull request runs lint, type checks, unit tests (frontend and backend), a production build
+# and a performance budget (bundle size + Lighthouse). The build fails if any of them regresses.
 # The "preview" job builds a preview of the branch and attaches it to the run as a
 # downloadable artifact. The demo is never deployed, so there is no hosted preview URL.
 name: CI
@@ -51,6 +52,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Fails the build if the JavaScript or CSS grows past frontend/perf-budget.json.
+      - name: Bundle size budget
+        run: npm run perf:bundle
 
   backend:
     name: Backend unit tests
@@ -117,9 +122,53 @@ jobs:
             frontend/test-results
           retention-days: 7
 
+  performance:
+    name: Lighthouse budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A throwaway MongoDB for this job only; the script seeds it itself.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      PERF_MONGO_URI: mongodb://127.0.0.1:27017/pkhosting_e2e_perf
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci && npm --prefix ../backend ci
+
+      - name: Build
+        run: npm run build
+
+      # Lighthouse (mobile, 3 runs per page, median) on the production build.
+      # Fails the build if a score or metric is worse than frontend/perf-budget.json.
+      - name: Lighthouse budget
+        run: npm run perf:lighthouse
+
+      - name: Upload the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-run-${{ github.run_number }}
+          path: frontend/lhci-report
+          retention-days: 7
+          if-no-files-found: ignore
+
   preview:
     name: Preview build
-    needs: [checks, backend, e2e]
+    needs: [checks, backend, e2e, performance]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

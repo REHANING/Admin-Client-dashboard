@@ -27,8 +27,8 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
     expect(workflow.permissions).toEqual({ contents: 'read' });
   });
 
-  it('checks job installs, then runs lint, type check, unit tests and build in that order', () => {
-    expect(runSteps(workflow.jobs.checks)).toEqual(['npm ci', 'npm run lint', 'npm run typecheck', 'npm test', 'npm run build']);
+  it('checks job installs, then runs lint, type check, unit tests, build and the bundle budget in that order', () => {
+    expect(runSteps(workflow.jobs.checks)).toEqual(['npm ci', 'npm run lint', 'npm run typecheck', 'npm test', 'npm run build', 'npm run perf:bundle']);
   });
 
   it('backend job installs and runs the backend unit tests', () => {
@@ -38,7 +38,7 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
   });
 
   it('every npm script the frontend jobs call exists in frontend/package.json', () => {
-    const used = [workflow.jobs.checks, workflow.jobs.e2e, workflow.jobs.preview]
+    const used = [workflow.jobs.checks, workflow.jobs.e2e, workflow.jobs.performance, workflow.jobs.preview]
       .flatMap(runSteps)
       .flatMap((cmd) => [...cmd.matchAll(/npm (?:--prefix frontend )?run ([\w:-]+)/g)].map((m) => m[1]));
     expect(used.length).toBeGreaterThan(0);
@@ -62,9 +62,19 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
     expect(upload.if).toBe('failure()');
   });
 
+  it('performance job builds, runs the Lighthouse budget on a throwaway test database and always keeps the reports', () => {
+    const perf = workflow.jobs.performance;
+    expect(perf.services.mongo.image).toMatch(/^mongo:/);
+    expect(perf.env.PERF_MONGO_URI).toMatch(/\/[^/]*e2e[^/]*$/); // scripts/perf/lighthouse.mjs refuses other databases
+    expect(runSteps(perf)).toEqual(['npm ci && npm --prefix ../backend ci', 'npm run build', 'npm run perf:lighthouse']);
+    const upload = perf.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/upload-artifact'));
+    expect(upload.if).toBe('always()');
+    expect(upload.with.path).toBe('frontend/lhci-report');
+  });
+
   it('preview job waits for all test jobs and uploads the built site as an artifact', () => {
     const preview = workflow.jobs.preview;
-    expect(preview.needs).toEqual(['checks', 'backend', 'e2e']);
+    expect(preview.needs).toEqual(['checks', 'backend', 'e2e', 'performance']);
     const upload = preview.steps.find((/** @type {any} */ s) => String(s.uses).startsWith('actions/upload-artifact'));
     expect(upload.with).toMatchObject({ path: 'frontend/dist', 'if-no-files-found': 'error' });
     expect(upload.with.name).not.toMatch(/ref_name/); // branch names can contain "/", which artifact names cannot
